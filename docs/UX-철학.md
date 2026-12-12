@@ -17,91 +17,91 @@ Interface Guidelines)에서 나왔습니다. 두 앱을 오가는 사람이 같�
 
 ---
 
-<!-- shared:ux-principles 시작 — 생성물 — 원본은 작업공간 저장소(plait-workspace)의 docs/principles/UX-원칙.md. 이 구역은 손으로 고치지 않는다. 원본을 고친 뒤 동기화 도구로 다시 쓴다 -->
-## 공통 원칙 — 가족 제품 모두
+<!-- shared:ux-principles start — Generated from aleph-plait-workspace docs/principles/ux-principles.md. Do not edit this region by hand: edit the source, then rerun the sync tool -->
+## Shared Principles — All Products in the Family
 
-이 절은 같은 사람이 만드는 여러 제품이 함께 따르는 원칙이다. 원칙마다 **뜻 → 판정 질문** 순이고, 판정 질문은 예/아니오로 답한다. 〔C036〕
-제품 문서의 원칙은 이 공통 원칙을 그 제품에서 어떻게 지키는지(그 제품의 사용자·예·이미 내린 결정)를 적는다.
-근거는 Apple Human Interface Guidelines의 설계 원칙(명료함·양보·사용자 통제·피드백·용서·일관성·은유)을 각 제품의 말로 옮긴 것이다. 〔C015〕
+This section contains principles followed by multiple products made by the same person. Each principle gives its **meaning → evaluation question**, in that order, and the evaluation question takes a yes-or-no answer. 〔C036〕
+The principles in each product's documents describe how that product follows these shared principles (its users, examples, and decisions already made).
+These principles are based on the design principles in Apple's Human Interface Guidelines (clarity, deference, user control, feedback, forgiveness, consistency, and metaphor), expressed in each product's own words. 〔C015〕
 
-### 이 원칙을 쓰는 법
+### How to Use These Principles
 
-- **사용자가 닿는 모든 곳이 UX다.** 화면, 문구, 오류 메시지, 실행 흐름, 로그, CLI 출력, 알림, 그리고 문서 자체에 같이 적용한다. 〔C013〕
-- **어길 때는 이유를 적는다.** 기술 제약이 원칙을 이길 수 있다. 그때는 어느 원칙을 왜 못 지켰는지 한 줄을 그 결정이 남는 자리(명세·커밋·코드 주석)에 남긴다. 조용히 어기지 않는다. 〔C010〕
-- **사용자의 명시적 결정이 이 원칙을 이긴다.** 그때는 원칙 문서를 고친다 — 어긴 채로 두지 않는다. 〔C011〕
-- **문서는 지금 동작과 같은 말을 한다.** 낡은 문서는 틀린 문서다. 「이미 지키는 것」에는 실제로 확인한 동작만 적고, 앞으로의 방향과 섞지 않는다. 〔C014〕
+- **Everything the user comes into contact with is UX.** These principles apply equally to screens, wording, error messages, execution flows, logs, CLI output, notifications, and the documents themselves. 〔C013〕
+- **Record the reason when you break a principle.** Technical constraints can override a principle. When that happens, leave one line saying which principle you could not follow and why, wherever the decision is recorded (spec, commit, or code comment). Do not break a principle silently. 〔C010〕
+- **The user's explicit decision overrides these principles.** When that happens, update the principle document — do not leave the principle broken. 〔C011〕
+- **Documents describe how the product works today.** An outdated document is an incorrect document. Under “What the product already follows,” record only behavior you have actually confirmed, and keep it separate from future direction. 〔C014〕
 
-### U1. 사용자의 결과가 주인공이다 (양보·목적)
+### U1. Put the User's Outcome First (Deference and Purpose)
 
-**뜻:** 중심은 사용자가 얻을 결과와 사용자의 내용(자료·작업·판단)이다. 프로그램은 그리로 가는 통로다. 프로그램이 자기가 한 일을 보여 주는 것(내부 단계·식별자·점수·활동량·장식)은 결과에 쓰이지 않으면 빼거나 「자세히」 안으로 보낸다. 〔C002〕
+**Meaning:** The focus is the outcome the user will get and the user's own content (materials, tasks, and judgments). The program is the means of getting there. Remove displays of what the program did (internal steps, identifiers, scores, amount of activity, and decorations) or move them under “Details” if they do not help with the outcome. 〔C002〕
 
-**판정 질문:** 더하려는 것이 사용자의 결과 도달이나 결과 확인에 쓰이는가, 프로그램이 한 일을 보여 주는가?
+**Evaluation question:** Does the proposed addition help the user reach or verify their outcome, or does it show what the program did?
 
-### U2. 사용자의 말로, 지금 일어나는 일을 한눈에 (명료함·은유)
+### U2. Show What's Happening at a Glance, in the User's Words (Clarity and Metaphor)
 
-**뜻:** 무엇이 일어나고 있는지 그 자리만 보고 안다. 화면·문구에는 사용자가 이미 쓰는 말만 나온다. 개발자가 지은 이름과 내부 식별자는 코드 안에 두고, 진단에 필요할 때만 사람 말 옆에 붙인다. 새 개념의 이름은 사용자가 이미 쓰는 말부터 찾고, 없어서 지으면 사용자에게 확인한다. 문서와 보고는 결론을 먼저 쓰고, 전문 용어는 처음 나오는 자리에 한 줄 설명을 붙인다. 〔C001 · C009 · C016〕
+**Meaning:** The user can tell what is happening right where they are. Screens and wording use only terms the user already uses. Keep developer-coined names and internal identifiers in the code, and put them alongside plain language only when needed for diagnosis. When naming a new concept, first look for words the user already uses, and if you have to coin a term because there is none, check it with the user. Start documents and reports with the conclusion, and give technical terms a one-line explanation where they first appear. 〔C001 · C009 · C016〕
 
-**판정 질문:** 사용자가 이 낱말을 검색해야 이해되는가? 그렇다면 이미 진 것이다. 코드에서만 쓰는 이름이 사용자에게 보이면 버그다.
+**Evaluation question:** Does the user have to look up this word to understand it? If so, you have already lost. If a name used only in code is visible to the user, that is a bug.
 
-### U3. 같은 것은 하나의 이름, 하나의 모양 (일관성)
+### U3. One Name and One Form for the Same Thing (Consistency)
 
-**뜻:** 같은 개념은 화면·문서·명령·기기가 달라도 같은 이름, 같은 자리, 같은 동작이다. 두 이름이 공존하면 둘 다 못 믿게 된다. 편한 쪽을 고르는 게 아니라 하나를 없앤다. 〔C008〕
+**Meaning:** The same concept has the same name, placement, and behavior across screens, documents, commands, and devices. When two names coexist, neither can be trusted. Eliminate one of the names instead of picking whichever is convenient. 〔C008〕
 
-**판정 질문:** 같은 것을 다른 이름이나 다른 모양으로도 부르고 있지 않은가?
+**Evaluation question:** Does the same thing also go by another name or appear in another form?
 
-### U4. 자동이 기본, 사람에게는 사람만 정할 것을 돌려준다 (사용자 통제)
+### U4. Automate by Default and Hand Back What Only a Person Can Decide (User Control)
 
-**뜻:** 맡긴 일은 기계가 끝까지 진행한다. 사람에게 돌려주는 것은 사람만 할 수 있거나 정할 수 있는 것 — 권한·물리 조작(로그인·승인), 결과를 실질적으로 바꾸는 미정 선택, 되돌릴 수 없는 일 — 과 그 제품이 정한 확인 조건뿐이다. 되돌릴 수 없는 일은 사람이 알고 지나간다. 묻는 것이 필요하면 선택 결과의 차이를 한 번에 보여 준다. 기계가 사람 몰래 결정하지 않는다 — 기계가 내린 판단은 무엇을 왜 그렇게 했는지 남긴다. 〔C003 · C017〕
+**Meaning:** The machine carries delegated tasks through to completion. Hand back only what a person alone can do or decide — permissions and physical actions (logging in or giving approval), unresolved choices that materially change the outcome, and irreversible actions — along with the checks required by the product. A person is aware of an irreversible action before it goes ahead. If a question is necessary, show how the outcomes of the choices differ, all at once. The machine does not make decisions behind the person's back — record what the machine decided and why. 〔C003 · C017〕
 
-**판정 질문:** 이 동작을 되돌릴 수 있는가? 있으면 묻지 않고 한다. 없으면 사람이 알아야 한다. 지금 묻는 이유가 사용자만 정할 수 있는 결과·권한 때문인가?
+**Evaluation question:** Can this action be undone? If it can, proceed without asking. If it cannot, a person needs to know. Are you asking now because the outcome or permission is for the user alone to decide?
 
-### U5. 좋은 기본값이 설정과 질문을 없앤다 (간결함)
+### U5. Good Defaults Eliminate Settings and Questions (Simplicity)
 
-**뜻:** 사용자에게 고르라고 하기 전에 고를 필요가 없게 만들 수 있는지 본다. 토글과 질문은 대개 결정을 사용자에게 떠넘긴 흔적이다. 정보는 판단에 쓰는 순서로 필요한 만큼만 앞에 두고, 나머지는 필요할 때 펼친다. 〔C004 · C026〕
+**Meaning:** Before asking the user to choose, see whether you can make the choice unnecessary. Toggles and questions usually show that a decision was passed on to the user. Put only as much information up front as the user needs, in the order they use it to decide, and reveal the rest as needed. 〔C004 · C026〕
 
-**판정 질문:** 사용자가 이 설정을 **왜** 바꾸고 싶어 하는가? 답이 「혹시 몰라서」면 만들지 않는다. 이 정보가 지금 결정이나 행동에 필요한가?
+**Evaluation question:** **Why** would the user want to change this setting? If the answer is “just in case,” do not create it. Does the user need this information for a decision or action right now?
 
-### U6. 조용한 실패는 없다 — 상태는 정직하게 (피드백)
+### U6. No Silent Failures — Report Status Honestly (Feedback)
 
-**뜻:** 모든 동작에는 보이는 응답이 있다. 안 된 것은 안 됐다고, 부분적으로 됐으면 어디까지 됐는지 말한다. 실패·지연·확인되지 않음·낡은 값을 성공처럼 보이지 않는다. 진행률·남은 시간·완료는 실제 근거로만 말하고 지어내지 않는다. 실패 문구는 원인과 할 일을 함께 말한다. 알림은 의미 있는 변화와 불확실성을 줄일 때만 보내고, 상태가 그대로면 주의를 빼앗지 않는다. 〔C005 · C025 · C027〕
+**Meaning:** Every action has a visible response. Say when something did not work, and if it succeeded in part, say how far it got. Do not present failure, delay, lack of confirmation, or stale values as success. Report progress, time remaining, and completion only when there is real evidence, and never make them up. Failure messages explain the cause and what to do. Send notifications only for meaningful changes or when they reduce uncertainty, and do not draw attention when the status stays the same. 〔C005 · C025 · C027〕
 
-**판정 질문:** 이 경로가 실패하면 사용자는 어떻게 알게 되는가? 답이 없으면 그 경로는 아직 완성되지 않았다.
+**Evaluation question:** If this path fails, how will the user find out? If there is no answer, the path is incomplete.
 
-### U7. 실수는 되돌릴 수 있게 (용서)
+### U7. Make Mistakes Reversible (Forgiveness)
 
-**뜻:** 실수해도 되돌릴 수 있어야 하고, 되돌릴 수 없으면 미리 말한다. 기계가 사람 대신 판단했으면 그 근거와 되돌리는 길이 남아야 한다 — 무인으로 도는 것의 조건은 「사람을 안 부른다」가 아니라 「틀려도 되돌아온다」이다. 사용자가 고친 것은 다음 결과에 실제로 반영되고, 어디에 반영됐는지 보인다. 〔C006 · C017 · C028〕
+**Meaning:** It must be possible to undo a mistake, and if it cannot be undone, say so in advance. When the machine makes a decision on someone's behalf, there must be a record of the basis for the decision and a way to undo it — unattended operation requires that “you can recover even if it gets things wrong,” rather than that “it never calls a person.” The user's corrections actually take effect in the next result, and the user can see where they took effect. 〔C006 · C017 · C028〕
 
-**판정 질문:** 이 동작이 사용자의 몇 시간을 날릴 수 있는가? 그렇다면 백업·체크포인트가 먼저다. 이 자동 판단이 틀렸을 때 되돌리는 길이 있는가?
+**Evaluation question:** Could this action wipe out hours of the user's work? If so, make a backup or checkpoint first. If this automated decision is wrong, is there a way to undo it?
 
-### U8. 사용자가 들인 작업과 원본은 지우지 않는다 (보존)
+### U8. Protect the User's Work and Source from Deletion (Preservation)
 
-**뜻:** 사람이 들인 시간은 기계가 만든 것보다 비싸다. 사용자의 원본은 읽기만 한다. 사람이 손댄 것과 기계가 만든 것이 부딪히면 사람 쪽이 이긴다. 지우는 것은 사용자가 알고 누른 경우뿐이다. 〔C007〕
+**Meaning:** The time a person has put in is worth more than what the machine generated. Treat the user's source as read-only. If something a person has edited conflicts with something the machine generated, the person's version wins. Delete only when the user knowingly activates the delete control. 〔C007〕
 
-**판정 질문:** 이 동작이 사람이 들인 작업이나 원본을 덮어쓰거나 지울 수 있는가?
+**Evaluation question:** Could this action overwrite or delete a person's work or the source?
 
-### U9. 사적인 기록과 권한 경계를 지킨다 (책임)
+### U9. Protect Private Records and Respect Permission Boundaries (Responsibility)
 
-**뜻:** 사용자의 기록·비밀값·권한은 필요한 범위에서만 다룬다. 사용자가 예상하지 못한 파일·대화·권한·원격에 닿으면 그 범위와 영향을 설명한다. 비밀값은 화면·로그·문서에 내지 않는다. 〔C029〕
+**Meaning:** Handle the user's records, secret values, and permissions only to the extent needed. If an action reaches files, conversations, permissions, or remote resources the user did not expect it to reach, explain the scope and impact. Keep secret values out of screens, logs, and documents. 〔C029〕
 
-**판정 질문:** 이 동작이 사용자가 예상하지 못한 기록·권한·원격에 닿는가?
+**Evaluation question:** Does this action reach records, permissions, or remote resources that the user did not expect it to reach?
 
-### U10. 어느 입구에서든 같은 일이 이어진다 (연속성)
+### U10. Continue the Same Task from Any Entrance (Continuity)
 
-**뜻:** 기기·세션·창이 바뀌어도 같은 기능, 같은 말로 같은 일을 이어 간다. 입구마다 다른 것은 배치뿐이다. 창을 닫거나 연결이 끊겨도 진행 중인 일과 결과는 남고, 끊긴 것은 끊겼다고 말한다. 〔C021〕
+**Meaning:** Even when the device, session, or window changes, the same task continues with the same features and wording. The only difference between entrances is the layout. Tasks in progress and their results persist even if the window closes or the connection drops, and any interruption is reported as such. 〔C021〕
 
-**판정 질문:** 이 동작이 한 입구에만 있는가? 배치 차이가 아니라 기능 차이면 실패다.
+**Evaluation question:** Is this action available at only one entrance? If the difference is in functionality rather than layout, it fails.
 
-### 원칙끼리 부딪힐 때
+### When Principles Conflict
 
-위층이 이긴다. 같은 층 안의 순서와, 제품 고유 원칙(접근성·가족 시각 언어 등)이 어느 층 사이에 들어가는지는 각 제품 문서가 정한다 — 무엇이 되돌릴 수 없고 무엇이 가장 비싼지가 제품마다 다르기 때문이다. 이긴 쪽을 택했으면 진 원칙을 한 줄로 남긴다.
+The higher tier wins. Each product's documents specify the order within a tier and where its own principles (accessibility, the family's visual language, and so on) fit between tiers — because what is irreversible and what costs the most differ by product. When you choose the winning principle, record the one that lost in a single line.
 
-1. **사용자의 명시적 결정·제약** (쓰는 법)
-2. **지킬 것** — 되돌릴 수 없는 일과 권한 경계(U4·U9), 사용자가 들인 작업(U8), 정직한 상태(U6). 쉬운 표현이 실제 상태를 왜곡하면 복잡해도 정확한 쪽을 쓰고 짧은 설명을 붙인다 〔C012〕
-3. **전달** — 사용자의 말과 명료함(U2), 좋은 기본값과 간결함(U5), 연속성(U10)
-4. **일관성** — 하나의 이름 > 편한 이름(U3)
+1. **The user's explicit decisions and constraints** (How to Use These Principles)
+2. **What to protect** — irreversible actions and permission boundaries (U4 and U9), the user's work (U8), and honest status (U6). If simple wording would misrepresent the actual status, use accurate wording even if it is more complex, and add a brief explanation 〔C012〕
+3. **Communication** — the user's words and clarity (U2), good defaults and simplicity (U5), and continuity (U10)
+4. **Consistency** — one name > a convenient name (U3)
 
-U1(결과가 주인공)과 U7(되돌릴 수 있게)은 다른 원칙과 부딪히기보다 그 바탕이다. 다만 U1을 이유로 U6이 요구하는 피드백을 뺄 수는 없다.
-<!-- shared:ux-principles 끝 -->
+U1 (put the outcome first) and U7 (make mistakes reversible) underpin the other principles rather than competing with them. U1 does not, however, justify omitting feedback required by U6.
+<!-- shared:ux-principles end -->
 
 ---
 

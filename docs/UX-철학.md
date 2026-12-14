@@ -22,7 +22,7 @@ Interface Guidelines)에서 나왔습니다. 두 앱을 오가는 사람이 같�
 
 This section contains principles followed by multiple products made by the same person. Each principle gives its **meaning → evaluation question**, in that order, and the evaluation question takes a yes-or-no answer. 〔C036〕
 The principles in each product's documents describe how that product follows these shared principles (its users, examples, and decisions already made).
-These principles are based on the design principles in Apple's Human Interface Guidelines (clarity, deference, user control, feedback, forgiveness, consistency, and metaphor), expressed in each product's own words. 〔C015〕
+These principles are based on the design principles in Apple's Human Interface Guidelines, expressed in each product's own words. They were first drawn from Apple's earlier principles (clarity, deference, user control, feedback, forgiveness, consistency, and metaphor). Apple reintroduced its design principles in June 2026 under eight names, which map to them as follows: purpose (U1, U5), agency (U1, U4, U7), responsibility (U4, U6, U9), familiarity (U2, U3, U6), flexibility (U10), and simplicity (U2, U5); craft and delight are met by each product's own design documents (its visual language, voice, and the moments it designs on purpose). 〔C015〕
 
 ### How to Use These Principles
 

@@ -14,6 +14,8 @@ result is a new file that the original note app opens. A Windows desktop app and
 **First principle:** When a cleaner result and keeping the user's handwriting conflict, keep the handwriting; never drop a
 stroke silently.
 
+The details behind this summary are in [the UX philosophy](docs/UX-%EC%B2%A0%ED%95%99.md), which decides when principles conflict.
+
 ## Users
 
 A medical student, not an engineer, plus classmates and friends; anyone may reach the web app, which has no login. The usual job

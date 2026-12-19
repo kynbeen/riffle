@@ -17,7 +17,7 @@ Interface Guidelines)에서 나왔습니다. 두 앱을 오가는 사람이 같�
 
 ---
 
-<!-- shared:ux-principles start — Generated from aleph-plait-workspace docs/principles/ux-principles.md. Do not edit this region by hand: edit the source, then rerun the sync tool -->
+<!-- shared:ux-principles start — Generated from aleph-plait-workspace docs/principles/ux-principles.md. Do not edit this region by hand: edit the source, then run plait regions write -->
 ## Shared Principles — All Products in the Family
 
 This section contains principles followed by multiple products made by the same person. Each principle gives its **meaning → evaluation question**, in that order, and the evaluation question takes a yes-or-no answer. 〔C036〕

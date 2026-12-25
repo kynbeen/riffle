@@ -1,8 +1,9 @@
 # Riffle 현재 상태
 
-**기준일:** 2026-09-27 (Riffle 1.0.0 — 태그 `v1.0.0`. 설치 파일은 GitHub Release, 웹은 <https://useriffle.onrender.com>)
+**기준일:** 2026-12-25 (Riffle 1.1.0 — 태그 `v1.1.0`. 설치 파일은 GitHub Release, 웹은 <https://useriffle.onrender.com>)
 
 Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인을 **건너뛰고** 냈다(사용자 결정 2026-09-27).
+Riffle 1.1.0 was released on 2026-12-25 with the user's approval; the try on the tablet with a real handwritten notebook (backlog B20) is still open.
 
 이 문서는 현재 구현과 검증 상태를 찾는 시작점이다. 날짜가 붙은 `docs/specs/`와
 `docs/handoffs/`는 당시 결정과 증거를 보존하는 변경 이력이며, 후속 문서가 승계할 수 있다.
@@ -16,18 +17,18 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
   `2026-09-24-01`). Sleek 이 사람 없이 Riffle 엔진을 부르는 경로는 남아 있고 `tests/test_sleek_engine_contract.py`가 지킨다.
 - 화면은 명세 `2026-09-24-01`과 `docs/UX-철학.md`로 처음부터 다시 만들었다. 첫 화면은 놓는 곳 하나이고,
   놓은 파일로 할 일이 정해진다(필기 파일 + 새 PDF → 필기 옮기기, PDF 여러 개 → 문서 합치기).
-  Since 2026-12-25 (not released yet) every waiting file has a `×`; files that do not fit together are all kept until one
+  Since 2026-12-25 (since 1.1.0) every waiting file has a `×`; files that do not fit together are all kept until one
   is taken away.
 - 문서 합치기: 놓은 순서대로 모든 쪽이 기본. 쪽 그림 누르기와 범위 칸이 같은 상태를 가리키고, 결과 줄에서 끌기나
   `‹ ›`로 순서를 바꾼다. 쪽 그림은 보일 때만 불러온다.
-  Since 2026-12-25 (not released yet): wrong range text stays in its field, the list shows the document numbers of the
+  Since 2026-12-25 (since 1.1.0): wrong range text stays in its field, the list shows the document numbers of the
   result line, a removed document can be put back, and a result is never saved over a PDF it was made from.
 - 필기 옮기기: 서버 `riffle/review.py`가 기계가 자신 없는 쪽만 골라 이유 종류를 붙이고(칸 위 손필기 · 새 PDF 에 없는
   쪽 · 달라진 쪽 · 똑같은 쪽이 둘 · 자리가 많이 달라짐), 화면이 사람 말로 카드에 올린다. 카드마다 `맞아요`·`다른 쪽`·`빼기`.
   새 판에서 **순서가 바뀐 쪽**은 보통 짝만큼 닮았으면 카드 없이 다시 짝짓고(`riffle/reorder.py`, 엔진 뒤에 덧붙임), 애매하면
   옛 쪽과 후보 새 쪽을 나란히 놓은 "같은 쪽일까요?" 카드로 묻는다(명세 `2026-09-25-01`).
-  Pages that differ only by new highlighter are paired in one more step after that (`riffle/highlight.py`, 2026-12-25, not
-  released yet); `match_pages`, which Sleek calls, is unchanged.
+  Pages that differ only by new highlighter are paired in one more step after that (`riffle/highlight.py`, 2026-12-25, since
+  1.1.0); `match_pages`, which Sleek calls, is unchanged.
   `봐야 할 쪽` · `연결 보기` 두 보기(2026-09-25 `모든 쪽` 격자를 연결 보기로 바꿈 — 명세 `2026-09-25-03`). 연결 보기는 걸러 보기
   (순서 바뀜·새로 생긴 쪽·옛 쪽째 남김·여러 쪽 모음·칸 필기 옮김·볼 쪽·직접 고친 쪽·뺀 쪽)를 흐리게 보여 준다. 쪽을 누르면 크게
   보기(옛 쪽·새 쪽 나란히, 모인 쪽은 옛 쪽마다)에서 `다른 쪽`·`빼기`/`다시 넣기`로 고친다 — 자동으로 맞춘 쪽도 고칠 수 있다.
@@ -36,7 +37,7 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
   새로 생긴 쪽은 목록에 올리지 않는다(원칙 0). 확인하지 않은 카드가 남으면 저장 전에 한 번 묻는다.
 - Samsung Notes, Notewise, Goodnotes 6 필기 이전은 쪽 추가·삭제, 쪽 제외와 PDF 비율·여백 변환을 지원한다.
 - Sleek 필기본(필기 칸이 있는 PDF)은 칸을 빼고 짝을 짓는다(`riffle/sleek_notes.py`). Sleek moved the column from the right to
-  the left on 2026-10-29; both sides are read since 2026-12-25 (not released yet; 1.0.0 knows only the right). 필기본 쪽이 아래로
+  the left on 2026-10-29; both sides are read since 2026-12-25 (since 1.1.0; 1.0.0 knows only the right). 필기본 쪽이 아래로
   늘어난 경우도 원래 쪽 비율 부분만 비교한다.
 - **새 파일이 Sleek 필기본이면 반복 묶음 단위로 짝짓는다**(명세 `2026-09-25-03`, `riffle/sleek_match.py`). 필기본 → 필기본은
   새 판이 정답: 결과 쪽 구조가 새 필기본 그대로이고, 반복 수가 바뀌면 옛 반복 쪽의 손필기를 상대 위치로 새 쪽에 나눠 얹으며(여럿이
@@ -61,7 +62,7 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
   렌더링 픽셀에 대조하는 회귀 테스트를 포함한다.
 - 데스크톱·웹은 PyMuPDF를 유지한다. 개인 사용과 배포의 라이선스 조건은 README에 구분한다.
 - Failures and remarks from the server reach the screen only through `riffle/plain_words.py`; the engine keeps its own
-  messages, which go to the log (2026-12-25, not released yet).
+  messages, which go to the log (2026-12-25, since 1.1.0).
 - 버전은 깃 태그 `vMAJOR.MINOR.PATCH`(모든 제품 공통 원칙)에서 파생한다. NotEditor 시절 태그는 `noteditor-v1.0.0`~`-v1.2.0` 으로
   옮겨 버전 계산(`git describe --match "v[0-9]*"`)에서 뺐다. 개발 체크아웃은 남은 빌드 파일보다 `git describe` 를 먼저 본다.
 - 웹(Render 작업공간 `riffle` 의 서비스 `useriffle`)은 `release` 가지를 따라 배포되고, 그 가지는 릴리스 태그 때만 `release.yml` 이 옮긴다 — `main` 의

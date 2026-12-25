@@ -13,8 +13,9 @@
   이어 배치한다. 앞쪽 원본이 삭제된 경우의 위치와 원본 페이지 바이트 보존을 검증한다.
 - [x] SDOCX의 PDF와 별도로 추가한 노트 쪽도 검토 목록·결과 쪽 수에 포함한다. 단색 배경·필기
   미리보기, 원본 순서 기반 배치, 웹·데스크톱·Android 공통 API와 저장본 바이트 보존을 검증한다.
-- [ ] **B1** 별도 노트 쪽의 템플릿·이미지 배경을 실제 샘플로 확인하고 미리보기 지원을 확대한다.
+- [x] **B1** 별도 노트 쪽의 템플릿·이미지 배경을 실제 샘플로 확인하고 미리보기 지원을 확대한다.
   현재 미지원 배경은 제한을 표시하며, 저장 시 원본 페이지와 리소스는 그대로 보존한다.
+  - Done 2026-12-25: Checked all 53 real Samsung notes on this PC (read only): each has one separate note page, blank on a plain colour, and all 53 previews are right. None has a template or a picture as background, so there is nothing real to draw one after; the current screen no longer asks for these previews either (since 2026-09-24). What matters is proven: such pages and their picture are saved byte for byte, tests/test_sdocx_rebuild.py. Reopen with a real note that has handwriting on lined paper or on a picture.
 - [x] SDOCX의 미매칭 빈 PDF 쪽을 분석 메타데이터로 자동 제외·확인 완료 처리하고 검토 행에서는
   숨긴다. 결과 쪽 수와 저장본을 일치시키며 사용자 제외와 구분해 `빈 원본 자동 생략`으로 알린다.
 
@@ -94,16 +95,19 @@
       옮긴다. 저장 뒤 다시 읽어 쪽 수·순서·배경 참조를 검증한다.
 - [x] 데스크톱·웹 UI의 형식 목록과 저장 확장자에 `.goodnotes` 를 넣고, 실제 파일로 업로드 →
       분석 → 미리보기 → 저장 왕복을 검사한다.
-- [ ] **B2 · 저장 결과를 Goodnotes 앱에서 열어 필기 편집·쪽 재정렬이 되는지 확인한다.** 개발
-      환경에 macOS·iPad가 없어 사용자 확인이 필요하다. 이 항목이 닫히기 전에는 README가
-      실험 기능으로 안내한다.
-- [ ] **B3** 여러 쪽 문서와 PDF를 가져와 만든 문서, 스키마 24 파일의 실제 샘플로 같은 왕복을 확인한다.
+- [ ] **B2 · 저장 결과를 Goodnotes 앱에서 열어 필기 편집·쪽 재정렬이 되는지 확인한다.** [you] Only if you or a friend uses Goodnotes 6:
+      (1) move a Goodnotes note onto a new PDF in Riffle and save; (2) open the saved `.goodnotes` file in the Goodnotes app;
+      (3) erase one stroke, write one, and drag one page to another place; (4) say "됐다", or what went wrong. An agent has no
+      iPad or Mac. Until this is closed the README calls Goodnotes an experiment.
+- [x] **B3** 여러 쪽 문서와 PDF를 가져와 만든 문서, 스키마 24 파일의 실제 샘플로 같은 왕복을 확인한다.
+  - Done 2026-12-25: Two real exports (pathology 48 pages, one imported PDF; pharmacology 125 pages, two imported PDFs; schema 35) moved with today's code, first and last page exchanged: all 1,053 and 2,145 strokes follow their page, originals untouched. The schema 24 sample is the same missing file as B7 and waits there.
 
 ## 모듈: PDF 비율과 실기 왕복 검증 (ratio-device-validation)
 
 - [x] 대상 PDF의 크기·비율·회전을 유지하면서 SDOCX·Notewise·Goodnotes 필기 좌표를 변환한다.
 - [x] 실제 내보내기 파일을 사용한 SDOCX·Notewise·Goodnotes 결과와 시각 대조 자료를 만든다.
-- [ ] **B4** `tmp/실기검증/` 결과를 실제 태블릿 앱에서 열고 펜·지우개 편집과 다시 내보내기를 확인한다.
+- [-] **B4** `tmp/실기검증/` 결과를 실제 태블릿 앱에서 열고 펜·지우개 편집과 다시 내보내기를 확인한다.
+  - Dropped 2026-12-25: Merged into B20 (Samsung Notes) and B2 (Goodnotes): the same check, and the files in tmp/ were made by the version of 2026-09-02, so a fresh result is the better proof.
 - [x] 가로·세로 배율 불일치, 잔차 50mm 초과, 경계 이탈 추정 5mm 이상이면 모든 대응을 확인
   필요로 표시한다. 명시 확인 저장과 데스크톱·웹 우회 차단, 실물 자료·브라우저 왕복을 검증했다.
 
@@ -119,7 +123,8 @@
 - [x] 루트 Python/UI를 Gradle `build/generated`로 자동 동기화하고 중복 소스 디렉터리를 빌드에서 제외한다.
 - [x] 깃 태그 기반 버전, Kotlin 단위 테스트, clean debug APK 빌드를 CI와 로컬에서 실행한다.
 - [x] 태그 릴리스는 keystore secret을 요구하고 서명된 release APK만 Release에 첨부한다.
-- [ ] **B5** 실제 Android 기기에서 PDF 선택·미리보기·합치기·저장과 세 필기 형식 왕복을 확인한다.
+- [-] **B5** 실제 Android 기기에서 PDF 선택·미리보기·합치기·저장과 세 필기 형식 왕복을 확인한다.
+  - Dropped 2026-12-25: The Android app was taken away on 2026-09-24 (spec 2026-09-24-01); there is nothing left to try on a device. The web in a tablet's browser is covered by B20.
 
 ## 모듈: Riffle 1.0 배포 (riffle-release)
 
@@ -146,7 +151,8 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
 - [x] 단위 3 모든 쪽 격자와 걸러 보기
 - [x] 단위 4 크게 보기와 고치기
 - [x] 단위 4b 고친 것을 다시 돌려 볼 사례로 저장(지문·기계 짝·사람 짝, 파일 이름·그림 없음) — `tools/check_reorder.py --cases` 가 채점
-- [ ] **B6** 단위 5 사용자 실사용 확인
+- [-] **B6** 단위 5 사용자 실사용 확인
+  - Dropped 2026-12-25: Merged into B20: the same try with a real lecture.
 
 ## 모듈: Sleek 필기본 갱신과 연결 보기 (sleek-update) — 명세 `2026-09-25-03`
 
@@ -155,9 +161,14 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
 - [x] 단위 4 기본 화면 요약·연결 보기·모인 쪽 크게 보기
 - [x] 단위 5 제목 표시줄 없는 데스크톱 창(최대화 = 작업 영역, 창 단추)
 - [x] 단위 6 Sleek 스타일 아이콘
-- [ ] **B7** 단위 7 Goodnotes 5 — **사용자:** Goodnotes 5 에서 내보낸 `.goodnotes` 파일 하나를 주면 구조를 판정한다
-- [ ] **B8** 단위 8 **사용자:** 태블릿에서 결과 열기(모인 쪽·여백으로 옮긴 칸 손필기가 편집되는지), 데스크톱 창 실사용
-- [ ] **B9** 칸 손필기 여백 옮기기를 실제 파일로 확인 — 칸 글이 바뀐 자리에 손필기를 쓴 필기본 쌍이 아직 없다(합성 파일로만 확인)
+- [ ] **B7** 단위 7 Goodnotes 5 — [you] Give one `.goodnotes` file exported from Goodnotes 5 or an old iPad version (any note; put it
+  in Downloads and say so). An agent then finds out whether Riffle can move it. Nothing to do if nobody you know uses it: such a file
+  is refused with a message today, not damaged.
+- [-] **B8** 단위 8 **사용자:** 태블릿에서 결과 열기(모인 쪽·여백으로 옮긴 칸 손필기가 편집되는지), 데스크톱 창 실사용
+  - Dropped 2026-12-25: Merged into B20: the same try, its two extra looks are listed there.
+- [ ] **B9** 칸 손필기 여백 옮기기를 실제 파일로 확인 — 칸 글이 바뀐 자리에 손필기를 쓴 필기본 쌍이 아직 없다(합성 파일로만 확인).
+  [you] When you have written by hand **on the note column** of a Sleek notebook and that notebook was made anew later: put the
+  tablet's `.sdocx` file in Downloads and say so. An agent does the rest.
 
 ## 모듈: 버그 리포트와 사용 데이터 (reports) — 명세 `2026-09-25-02`
 
@@ -173,19 +184,30 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
 
 **시작 조건:** 검토 깊이 단위 4b 의 "사람이 고친 사례" 가 20건 이상 쌓였을 때(2026-09-25 부터 `%LOCALAPPDATA%\Riffle\cases` 에 쌓인다 —
 사람이 고친 것이 있는 사례만 센다: `final` 이 `machine` 과 다르거나 뺀 쪽이 있는 것). 그 전에는 먹일 데이터가 없어 몇 건에 맞춘 규칙이 나온다.
+2026-12-25: 3 saved transfers, 0 of them corrected by the person. The condition holds for B15 only; what needs no model (B16, B18) is
+built: `tools/reorder_gate.py`.
 
 - [ ] **B15** 개선 스킬: 저장된 사례 + `tools/check_reorder.py` 섞기 측정을 LLM 에 주고 개선안을 **브랜치**로 받는다.
-- [ ] **B16** 통과 조건은 코드로 못박고 LLM 이 쓸 수 없는 자리에 둔다 — 모든 사례에서 조용히 틀림 0, 맞던 것이 틀리지 않음, 넘기는 쪽 감소.
+- [x] **B16** 통과 조건은 코드로 못박고 LLM 이 쓸 수 없는 자리에 둔다 — 모든 사례에서 조용히 틀림 0, 맞던 것이 틀리지 않음, 넘기는 쪽 감소.
   (LLM 이 판정과 채점을 함께 고칠 수 있으면 채점을 느슨하게 해 점수를 올릴 수 있다.)
-- [ ] **B17** 합치기는 사람이 한다 — 아침 리뷰(`/devkit:review`)처럼 예/아니오. 필기를 옮기는 판정이 조용히 바뀌면 원칙 7 이 위험하다.
+  - Done 2026-12-25: tools/reorder_gate.py check: no silent mistake, nothing right lost, fewer pages for the person, over 11 real pairs of editions and the saved transfers in 1,237 orders. Conditions, scoring and answers come from origin/main and the changed code runs apart, seeing page prints only; a change that touches the gate itself gets no verdict. tests/test_reorder_gate.py: a careless change is refused, a better one passes.
+- [x] **B17** 합치기는 사람이 한다 — 아침 리뷰(`/devkit:review`)처럼 예/아니오. 필기를 옮기는 판정이 조용히 바뀌면 원칙 7 이 위험하다.
+  - Done 2026-12-25: Written into the gate instead of kept as a separate step: check only says whether a change may be merged, it merges nothing, and a change of the conditions is refused as the person's decision.
 - [ ] **B18** 기준값(거리·차이)만 바꾸는 일은 LLM 대신 격자 탐색(모든 조합 돌려 보기)으로. LLM 은 새 규칙을 떠올리는 데 쓴다.
-- [ ] **B19** 이 PC 에서 돈다(데이터가 여기 있다). 클라우드 예약 실행은 쓸 수 없다.
+- [x] **B19** 이 PC 에서 돈다(데이터가 여기 있다). 클라우드 예약 실행은 쓸 수 없다.
+  - Done 2026-12-25: Holds: the gate reads the saved transfers and the measuring set of this PC (%LOCALAPPDATA%/Riffle), nothing is sent anywhere and nothing is scheduled.
 
 ## 모듈: 새 화면 (new-screen) — 명세 `2026-09-24-01`
 
 - [x] 작업 단위 0~6: UX 철학·명세, Sleek 인계·Android 걷기, 새 화면(첫 화면·필기 옮기기·`다른 쪽`·합치기), 옛 화면 지우기.
-- [ ] **B20 · 단위 7 — 사용자 실사용 확인.** 실제 강의로 1·2번 일(족첵 새 판·Sleek 필기본으로 옮기기), 데스크톱 창에 파일을
-  끌어다 놓기, 저장한 Samsung Notes 결과를 태블릿에서 끝 쪽까지 열기. 사용자 "됐다"로 닫는다.
+- [ ] **B20 · 단위 7 — 사용자 실사용 확인.** [you] One try with a real lecture, about 10 minutes (takes in B4, B6, and B8):
+  1. On the tablet, export a Samsung Notes note you have written in as a Samsung Notes file (`.sdocx`) and bring it to the PC.
+  2. Open Riffle on the PC and drag that file and the new PDF (a new jokcheck, or the lecture's Sleek notebook) into the window
+     with the mouse. Look at the cards, if there are any, and save.
+  3. Open the saved file on the tablet. Scroll to the very last page. On one page erase a stroke and write a new one.
+  4. If the old note was itself a Sleek notebook: look at one page where Riffle gathered the writing of several pages, and at one
+     where it moved writing from the note column. Can that writing still be selected and erased?
+  5. Say "됐다", or send a photo of what looks wrong. If the new edition has new highlighter, say so: that is not yet seen for real.
 - [x] 카드에 오르지 않은 쪽이 틀렸을 때 고칠 길 — 명세 `2026-09-25-01` 단위 4(모든 쪽 격자에서 크게 보고 고치기)로 닫음.
 - [x] **B21** 첫 화면에서 잘못 놓은 파일을 치울 수 없다(2026-09-25 재현). PDF를 잘못 놓은 뒤 맞는 두 파일을 놓으면 "새 PDF를
   하나만 놓아 주세요" 만 나오고 잘못 놓은 PDF가 계속 붙잡혀 있다. 파일 표시에 `×`, 오류 문구에 무엇이 걸려 있는지.
@@ -245,7 +267,10 @@ Sleek 쪽 기록: `sleek/docs/specs/2026-09-16-03-다음-작업-백로그.md` �
 - [x] **B25** Notewise·Goodnotes 원본의 칸 위 손필기 경고(지금은 SDOCX 만).
   - Done 2026-12-25: The rule has covered all three formats since 25d54a3, only the proof was missing: tests/test_panel_ink_formats.py for Notewise and Goodnotes (fails with the rule switched off).
 - [ ] **B26 · 필기 앱 파일이 PC 로 오는 길.** 태블릿에서 사람이 내보내는 것 말고 자동 경로가 확인되지 않았다(열린 문제).
-- [ ] **B27** 사용자가 주로 쓰는 필기 앱 형식을 확인해 그 형식부터 한다.
+  [you] Decide whether exporting a note on the tablet and sending it to the PC by hand is a bother. If not, this closes. If it is,
+  say so, and an agent looks for a way that does it by itself. Recommendation: decide after the try in B20.
+- [x] **B27** 사용자가 주로 쓰는 필기 앱 형식을 확인해 그 형식부터 한다.
+  - Done 2026-12-25: Answered by the files on this PC: 53 notes from Samsung Notes, 4 from Notewise (one lecture), 4 from Goodnotes (two lectures). Samsung Notes first, and all three formats are built.
 - [x] **B29 · Sleek notebooks made from portrait slides are not matched** [auto] A4 or Letter portrait slides with the note column: 0 of 4 pages paired (landscape 4 of 4). ink_box in riffle/alignment.py renders the clipped lecture part; when its width is not a whole number of pixels the last column shows the note column, the background is read wrongly, and the content box becomes the whole page. riffle/highlight.py clean_fingerprint has the same corner rule. The fix changes what match_pages gives Sleek, so check it against tests/test_sleek_engine_contract.py and one real notebook.
   - Source: session 2026-12-25, found by tests/test_panel_ink_formats.py
   - Change: fix
@@ -262,5 +287,7 @@ Sleek 쪽 기록: `sleek/docs/specs/2026-09-16-03-다음-작업-백로그.md` �
 ## 모듈: 남은 형식과 변경 통합 (remaining-formats)
 
 - [ ] **B28** Flexcil `.flex`와 편집 가능한 PDF 주석 샘플을 확보해 왕복 보존 가능성을 판정한다.
+  [you] Only if you or a friend uses Flexcil: put one exported `.flex` file in Downloads and say so. There is none on this PC. An
+  agent then finds out whether Riffle can move it.
 - [x] 2026-09-07 사용자 결정으로 Goodnotes 목차 기능을 제거했다. 입력 UI·API·Android 브리지·
   생성 모듈·전용 테스트를 제거하고, 기존 목차 손실 방지용 저장 중단 검사를 유지한다.

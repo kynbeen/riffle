@@ -76,17 +76,19 @@ Riffle 1.1.0 was released on 2026-12-25 with the user's approval; the try on the
 - Edge 1440×1000·390×844·다크 모드에서 첫 화면 거절 → 기다림 → 필기 옮기기 → 합치기 흐름, 가로 넘침·화면 오류 0
 - 사람이 돌리는 측정: `tools/check_review_screen.py`(검토 화면 실제 파일 브라우저 확인, `--notes` 는 필기본 → 필기본), `tools/check_reorder.py`(새 PDF 쪽
   순서를 일부러 섞어 짝을 되찾는지, `--cases` 로 저장된 사례 다시 채점 — 조용히 틀린 짝이 하나라도 있으면 실패)
+- A change of the page pairing is judged without a model by `tools/reorder_gate.py check` (2026-12-25): 11 real pairs of editions and
+  the saved transfers, 1,237 orders. Its conditions and its scoring come from `origin/main`, not from the change; `grid` tries the
+  threshold values. The page prints it measures stay on this PC (`%LOCALAPPDATA%\Riffle\reorder-set.json`)
 - 실제 파일 7쌍(족첵 2 · 옛 필기본 5)에서 확인할 쪽 목록 길이가 미리 적은 표와 같음, `다른 쪽`으로 바로잡은 저장 결과의
   필기 위치, 합치기 저장본의 쪽 순서가 화면 결과 줄과 같음
 
 ## 아직 닫히지 않은 검증
 
-- 실제 강의로 새 화면 쓰기(백로그 「새 화면」 단위 7, 「검토 깊이」 단위 5)
+- 실제 강의로 새 화면 쓰기(백로그 B20 — B4·B6·B8 을 모았다)
 - 데스크톱 창에 실제로 파일을 끌어다 놓기(마우스 조작이라 자동으로 못 했다 — 연결까지만 확인)
 - 실제 태블릿에서 새 화면으로 만든 SDOCX·Notewise·Goodnotes 결과 가져오기(끝 쪽까지)와 펜·지우개 편집 왕복 —
-  합친 쪽, 옮긴 칸 손필기, 쪽 안으로 밀어 넣은 획, 본떠 만든 빈 쪽 포함(「Sleek 필기본 갱신」 단위 8)
-- Goodnotes 5 실물 샘플(「Sleek 필기본 갱신」 단위 7)
-- Goodnotes 다중 페이지·가져온 PDF·스키마 24 실제 샘플
+  합친 쪽, 옮긴 칸 손필기, 쪽 안으로 밀어 넣은 획, 본떠 만든 빈 쪽 포함(B20, Goodnotes 는 B2)
+- Goodnotes 5·스키마 24 실물 샘플(B7). Notes of many pages with imported PDFs were checked on two real exports (48 and 125 pages, 2026-12-25).
 - Flexcil `.flex`와 편집 가능한 PDF 주석 실제 샘플
 
 ## 알려진 빈틈

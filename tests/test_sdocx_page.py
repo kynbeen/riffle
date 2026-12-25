@@ -37,6 +37,13 @@ def make_page(
     metadata += struct.pack("<II", 2040, 2000)            # formatVersion, minFormatVersion
 
     properties = bytearray()
+    if mask & 0x4:
+        template = "template://lined"
+        properties += struct.pack("<H", len(template)) + template.encode("utf-16le")
+    if mask & 0x8:
+        properties += struct.pack("<I", 1)                # background image: number in mediaInfo.dat
+    if mask & 0x10:
+        properties += struct.pack("<I", 2)                # bgImageMode
     if mask & 0x20:
         properties += struct.pack("<I", 0xFFFCFCFC)       # bgColor
     if mask & 0x40:
@@ -45,6 +52,8 @@ def make_page(
         properties += struct.pack("<H", 1)                # pdfDataList count
         properties += struct.pack("<ii", file_id, pdf_page_index)
         properties += struct.pack("<iiii", 0, 0, canvas[0], canvas[1])
+    if mask & 0x200:
+        properties += struct.pack("<I", 3)                # template type
 
     property_offset = 0x12 + len(metadata)
     computed_layer = property_offset + len(properties)

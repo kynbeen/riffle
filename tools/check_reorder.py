@@ -36,14 +36,18 @@ from riffle.transfer_plan import open_pdf  # noqa: E402
 HANDWRITING = (".sdocx", ".notewise", ".goodnotes")
 
 
-def prints_of(path: Path):
+def document_of(path: Path):
     if path.suffix.lower() == ".sdocx":
         with zipfile.ZipFile(path) as archive:
             data = archive.read(next(n for n in archive.namelist() if n.lower().endswith(".pdf")))
-        return fingerprints(open_pdf(data, "옛 필기"))
+        return open_pdf(data, "옛 필기")
     if path.suffix.lower() in HANDWRITING:
         raise SystemExit(f"지금은 Samsung Notes(.sdocx) 옛 필기만 읽는다: {path.name}")
-    return fingerprints(open_pdf(path, "PDF"))
+    return open_pdf(path, "PDF")
+
+
+def prints_of(path: Path):
+    return fingerprints(document_of(path))
 
 
 def judge_run(old, new):
@@ -59,19 +63,19 @@ def judge_run(old, new):
 
 def scenarios(n, rng, foreign_count):
     base = list(range(n))
-    for _ in range(15):
+    for _ in range(15 if n > 12 else 0):                  # a short edition has no room for the longer moves
         i = rng.randrange(5, n - 6)
         order = base[:]
         order[i], order[i + 1] = order[i + 1], order[i]
         yield "이웃 두 쪽 바꿈", order
     for k in (3, 10, 40):
-        for _ in range(8):
+        for _ in range(8 if n > k + 10 else 0):
             i = rng.randrange(5, n - k - 5)
             order = base[:]
             order.insert(i + k, order.pop(i))
             yield f"한 쪽 {k}칸 뒤로", order
     for b in (3, 6):
-        for _ in range(8):
+        for _ in range(8 if n > 2 * b + 11 else 0):
             i = rng.randrange(5, n // 2 - b)
             order = base[:]
             block = order[i:i + b]
@@ -87,7 +91,7 @@ def scenarios(n, rng, foreign_count):
                 rng.shuffle(window)
                 order[start:start + 4] = window
         yield "4쪽 안 뒤섞기", order
-    for _ in range(12):
+    for _ in range(12 if n > 36 else 0):
         i = rng.randrange(5, n - 30)
         order = base[:]
         order.insert(i + 20, order.pop(i))

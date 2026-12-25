@@ -114,6 +114,32 @@ class RebuildHandwritingTests(unittest.TestCase):
             self.assertEqual(names[:4], [UUIDS[0], UUIDS[1], UUIDS[4], UUIDS[2]])
             self.assertEqual(archive.read(f"{UUIDS[4]}.page"), self.payloads[f"{UUIDS[4]}.page"])
 
+    def test_note_page_with_a_template_or_a_picture_is_saved_as_it_was(self):
+        """Riffle does not draw these backgrounds (backlog B1), so it must hand them on untouched, with the picture they name."""
+        from riffle.sdocx_transfer import _rewrite_archive
+        picture = b"\x89PNG picture of the page"
+        pdf = self.source_pdf.read_bytes()
+        first, second = make_media_info("0@source.pdf", pdf), make_media_info("1@paper.png", picture)
+        media_info = first[:4] + (2).to_bytes(2, "little") + first[6:-4] + second[6:]
+        for mask in (0x64, 0x260, 0x78):                    # a template's address, a template's number, a picture
+            with self.subTest(mask=hex(mask)):
+                native = make_page(uuid=UUIDS[4], canvas=(1848, 2613), mask=mask, strokes=make_stroke_layers(), hash_block=b"E" * 32)
+                source, output = self.root / f"paper-{mask}.sdocx", self.root / f"paper-{mask}-result.sdocx"
+                _rewrite_archive(self.source_sdocx, source, {f"{UUIDS[4]}.page": native, "media/mediaInfo.dat": media_info})
+                with ZipFile(source, "a") as archive:
+                    archive.writestr("media/1@paper.png", picture)
+                with source.open("ab") as handle:
+                    handle.write(SPEN_FOOTER)
+                match = MatchResult((PagePair(0, 0), PagePair(1, None), PagePair(2, None), PagePair(None, 1), PagePair(3, 2)))
+                rebuild_handwriting(source, self.target_pdf, output, match,
+                                    uuid_factory=lambda: NEW_UUID, hash_factory=lambda size: b"N" * size)
+                with ZipFile(output) as archive:
+                    self.assertEqual(archive.read(f"{UUIDS[4]}.page"), native)
+                    self.assertEqual(archive.read("media/1@paper.png"), picture)
+                    self.assertEqual([entry.filename for entry in parse_media_info(archive.read("media/mediaInfo.dat"))],
+                                     ["0@source.pdf", "1@paper.png"])
+                    self.assertIn(UUIDS[4], [entry.uuid for entry in read_page_order(archive.read("pageIdInfo.dat")).entries])
+
     def test_trailing_native_page_stays_last_when_the_target_gains_a_final_page(self):
         target = self.root / "appended.pdf"
         make_pdf(target, ["A", "DROP", "KEEP", "C", "APPENDED"])

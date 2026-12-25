@@ -6,7 +6,8 @@ Sleek 필기본은 필기가 길면 같은 강의록 쪽을 이어서 다시 싣
 
 1. 옛·새 파일을 묶음으로 나눈다. 새 파일은 필기본이니 끼운 강의록 쪽 내용이 같은 이웃 쪽이 한 묶음이다. 옛 파일이
    필기본이 아니면 쪽 하나가 한 묶음이다.
-2. 묶음의 첫 쪽 지문(강의록 영역만)으로 순서 보존 짝짓기 → 순서가 바뀐 묶음 다시 짝짓기(``reorder``).
+2. 묶음의 첫 쪽 지문(강의록 영역만)으로 순서 보존 짝짓기 → 순서가 바뀐 묶음 다시 짝짓기(``reorder``)
+   → 형광펜이 새로 칠해진 묶음 다시 짝짓기(``highlight``).
 3. 두 짝 사이의 같은 틈에 옛·새 묶음이 함께 남으면 **틈 안에서 한 번 더** 짝짓는다. 문턱은 서로 다른 쪽의 실측
    최소 거리(0.78) — "순서 보존 규칙으로 최대한 짝짓는다"(요청 4).
 4. 짝지은 묶음 안에서는 옛 쪽마다 새 쪽 하나를 고른다. 필기본끼리면 **상대 위치**(필기 칸 글이 차지하는 흐름에서
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .highlight import clean_fingerprint, pair_highlighted
 from .page_match import (
     _UNCERTAIN_DISTANCE,
     _UNCERTAIN_MARGIN,
@@ -191,7 +193,11 @@ def match_notes(
 
     run_source = [source_prints[run[0]] for run in source_runs]
     run_target = [target_prints[run[0]] for run in target_runs]
-    reordered = pair_reordered(match_fingerprints(run_source, run_target), run_source, run_target)
+    reordered = pair_highlighted(
+        pair_reordered(match_fingerprints(run_source, run_target), run_source, run_target),
+        lambda run: clean_fingerprint(source_document[source_runs[run][0]]),
+        lambda run: clean_fingerprint(target_document[target_runs[run][0]]),
+    )
     filled = _anchor(_fill_gaps(reordered.match, run_source, run_target))
 
     # 묶음 짝 → 쪽 짝. assigned[새 쪽] = [옛 쪽…], distance 는 묶음 짝의 거리.

@@ -15,6 +15,7 @@ from pathlib import Path
 from collections.abc import Callable, Sequence
 
 from .alignment import Alignment, estimate_alignment, place_page
+from .highlight import clean_fingerprint, pair_highlighted
 from .ink_layer import InkCodec
 from .ink_transform import CanvasTransform, canvas_transform
 from .page_match import MatchResult, fingerprints, match_fingerprints
@@ -300,7 +301,8 @@ def plan_transfer(
 ) -> PlannedTransfer:
     """그대로 넣을지(``exact``), 본문 기준으로 다시 앉힐지(``aligned``) 정한다.
 
-    짝짓기 뒤에 새 판에서 순서가 바뀐 쪽을 다시 짝짓는다(``reorder.py``). 돌려주는 ``match`` 는 그 결과다.
+    짝짓기 뒤에 새 판에서 순서가 바뀐 쪽(``reorder.py``)과 형광펜이 새로 칠해진 쪽(``highlight.py``)을 다시 짝짓는다.
+    돌려주는 ``match`` 는 그 결과다.
     새 파일이 Sleek 필기본이면 반복 묶음 단위로 짝짓는다(``sleek_match.py``, 명세 2026-09-25-03). ``inked`` 는
     손필기가 있는 옛 쪽 — 새 판에 없는 옛 쪽을 남길지 뺄지 가른다.
     """
@@ -323,7 +325,11 @@ def plan_transfer(
                                 set(inked or ()), mode_of_notes)
             reorder = notes.reorder
         else:
-            reorder = pair_reordered(match_fingerprints(source_prints, target_prints), source_prints, target_prints)
+            reorder = pair_highlighted(
+                pair_reordered(match_fingerprints(source_prints, target_prints), source_prints, target_prints),
+                lambda index: clean_fingerprint(source_document[index]),
+                lambda index: clean_fingerprint(target_document[index]),
+            )
         match = reorder.match
         # 다시 짝지은 쪽이 있으면 쪽 순서가 원본과 엇갈리므로 바이트 그대로 넣을 수 없다.
         # 필기본 → 필기본은 늘 다시 짓는다 — 칸 손필기를 쪽마다 여백으로 옮겨야 한다.

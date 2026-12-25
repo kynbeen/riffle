@@ -47,6 +47,35 @@ class Reorder:
     prints: tuple = field(default=(), repr=False, compare=False)
 
 
+def reseat(match: MatchResult, chosen: dict[int, PagePair]) -> MatchResult:
+    """Puts each chosen pair on its new page (``chosen`` is keyed by it). The order of the new pages stays."""
+    pairs = [[pair.source_index, pair.target_index, pair.distance, pair.margin] for pair in match.pairs]
+    if chosen:
+        moved = {pair.source_index for pair in chosen.values()}
+        for slot in pairs:                                  # 다시 짝지을 옛 쪽은 지금 자리에서 뗀다
+            if slot[0] in moved:
+                slot[0], slot[2], slot[3] = None, None, None
+        for new, pair in chosen.items():                    # 새 쪽 자리에 얹는다 — 새 쪽 순서는 그대로
+            at = next(index for index, slot in enumerate(pairs) if slot[1] == new)
+            displaced = pairs[at][0]
+            pairs[at] = [pair.source_index, new, pair.distance, pair.margin]
+            if displaced is not None:                       # 그 새 쪽을 자신 없이 쥐고 있던 옛 쪽은 옛 쪽째 남는다
+                pairs.insert(at + 1, [displaced, None, None, None])
+        pairs = [slot for slot in pairs if slot[0] is not None or slot[1] is not None]
+    return MatchResult(tuple(PagePair(*slot) for slot in pairs))
+
+
+def closest_pages(
+    match: MatchResult, candidates: dict[int, int], source: list[PageFingerprint], target: list[PageFingerprint]
+) -> dict[int, int]:
+    """For every old page without a pair or a candidate: the new page that looks most like it."""
+    closest = {}
+    for old in match.source_only:
+        if old not in candidates and target:
+            closest[old] = min(range(len(target)), key=lambda new: (distance(source[old], target[new]), new))
+    return closest
+
+
 def pair_reordered(
     match: MatchResult, source: list[PageFingerprint], target: list[PageFingerprint]
 ) -> Reorder:
@@ -77,27 +106,9 @@ def pair_reordered(
             elif old not in holds:
                 candidates[old] = new
 
-    pairs = [[pair.source_index, pair.target_index, pair.distance, pair.margin] for pair in match.pairs]
-    if chosen:
-        moved = {pair.source_index for pair in chosen.values()}
-        for slot in pairs:                                  # 다시 짝지을 옛 쪽은 지금 자리에서 뗀다
-            if slot[0] in moved:
-                slot[0], slot[2], slot[3] = None, None, None
-        for new, pair in chosen.items():                    # 새 쪽 자리에 얹는다 — 새 쪽 순서는 그대로
-            at = next(index for index, slot in enumerate(pairs) if slot[1] == new)
-            displaced = pairs[at][0]
-            pairs[at] = [pair.source_index, new, pair.distance, pair.margin]
-            if displaced is not None:                       # 그 새 쪽을 자신 없이 쥐고 있던 옛 쪽은 옛 쪽째 남는다
-                pairs.insert(at + 1, [displaced, None, None, None])
-        pairs = [slot for slot in pairs if slot[0] is not None or slot[1] is not None]
-    result = MatchResult(tuple(PagePair(*slot) for slot in pairs))
-
-    closest = {}
-    for old in result.source_only:
-        if old not in candidates and target:
-            closest[old] = min(range(len(target)), key=lambda new: (distance(source[old], target[new]), new))
-    return Reorder(result, tuple(sorted(pair.source_index for pair in chosen.values())), candidates, closest,
-                   (source, target))
+    result = reseat(match, chosen)
+    return Reorder(result, tuple(sorted(pair.source_index for pair in chosen.values())), candidates,
+                   closest_pages(result, candidates, source, target), (source, target))
 
 
-__all__ = ["Reorder", "pair_reordered"]
+__all__ = ["Reorder", "closest_pages", "pair_reordered", "reseat"]

@@ -195,7 +195,7 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
   - Done 2026-12-25: Wrong range text stays, the list shows the result line's document numbers, move buttons 44x28 (44x44 on narrow and touch screens), a removed document can be put back with its pages and order. tests/test_screen_flow.py, web/src/merging.test.ts (failed before).
 - [x] **B23** 서버 오류 문구를 사람 말로(예: 「정렬 배율을 정할 수 없습니다」). 화면 문구 자동 검사가 서버 문구까지 보게 한다.
   - Done 2026-12-25: riffle/plain_words.py translates every failure and remark for desktop and web; the engine's messages are unchanged. tests/test_plain_words.py reads all messages of the package (failed before).
-- [ ] **B30 · Decide when to release the changes of 2026-12-25 (B21 to B25)** [you] They are on main only; the installed app and the web still run the released version. While trying them (B20), also move one lecture whose new edition has new highlighter: the highlighter step was measured only with painted highlighter.
+- [ ] **B30 · Decide when to release the changes of 2026-12-25 (B21 to B25, B29, B31)** [you] They are on main only; the installed app and the web still run the released version. While trying them (B20), also move one lecture whose new edition has new highlighter: the highlighter step was measured only with painted highlighter.
   - Source: docs/handoffs/2026-12-25-01-Backlog-B21-to-B25-without-a-device.md
   - Change: none
 
@@ -245,9 +245,17 @@ Sleek 쪽 기록: `sleek/docs/specs/2026-09-16-03-다음-작업-백로그.md` �
   - Done 2026-12-25: The rule has covered all three formats since 25d54a3, only the proof was missing: tests/test_panel_ink_formats.py for Notewise and Goodnotes (fails with the rule switched off).
 - [ ] **B26 · 필기 앱 파일이 PC 로 오는 길.** 태블릿에서 사람이 내보내는 것 말고 자동 경로가 확인되지 않았다(열린 문제).
 - [ ] **B27** 사용자가 주로 쓰는 필기 앱 형식을 확인해 그 형식부터 한다.
-- [ ] **B29 · Sleek notebooks made from portrait slides are not matched** [auto] A4 or Letter portrait slides with the note column: 0 of 4 pages paired (landscape 4 of 4). ink_box in riffle/alignment.py renders the clipped lecture part; when its width is not a whole number of pixels the last column shows the note column, the background is read wrongly, and the content box becomes the whole page. riffle/highlight.py clean_fingerprint has the same corner rule. The fix changes what match_pages gives Sleek, so check it against tests/test_sleek_engine_contract.py and one real notebook.
+- [x] **B29 · Sleek notebooks made from portrait slides are not matched** [auto] A4 or Letter portrait slides with the note column: 0 of 4 pages paired (landscape 4 of 4). ink_box in riffle/alignment.py renders the clipped lecture part; when its width is not a whole number of pixels the last column shows the note column, the background is read wrongly, and the content box becomes the whole page. riffle/highlight.py clean_fingerprint has the same corner rule. The fix changes what match_pages gives Sleek, so check it against tests/test_sleek_engine_contract.py and one real notebook.
   - Source: session 2026-12-25, found by tests/test_panel_ink_formats.py
   - Change: fix
+  - Done 2026-12-25: beside_the_column in riffle/alignment.py cuts the slide at whole pixels. tests/test_sleek_left.py: A4 and Letter upright slides pair 4 of 4 with the column on either side (0 of 4 before).
+- [x] **B31 · Read Sleek notebooks with the note column on the left** [auto] Sleek moved the column on 2026-10-29. Riffle knew only the right side, so 25 of 27 real notebooks were read as plain PDFs.
+  - Source: session 2026-12-25, found while checking B29 on real notebooks
+  - Change: fix
+  - Done 2026-12-25: riffle/sleek_notes.py reads both sides, page_ink.py keeps the place on the column when it changes sides, sleek_match.py pairs front pages behind a cover. tests/test_sleek_left.py (failed before). 27 of 27 real notebooks recognised (2 before), every slide paired with its page, the two with the column on the right unchanged; 240 fuzz runs without a lost or misplaced stroke.
+- [ ] **B32 · Correct one phrase of the charter** [you] AGENTS.md, Users: "a PDF with a note column on the right". The column stands on the left since 2026-10-29. Proposal: "a PDF with a note column beside each slide". A charter change is yours to decide.
+  - Source: session 2026-12-25
+  - Change: none
 
 ## 모듈: 남은 형식과 변경 통합 (remaining-formats)
 

@@ -35,7 +35,8 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
   지문과 짝만 — 파일 이름·그림 없음). 배포된 웹은 남기지 않는다.
   새로 생긴 쪽은 목록에 올리지 않는다(원칙 0). 확인하지 않은 카드가 남으면 저장 전에 한 번 묻는다.
 - Samsung Notes, Notewise, Goodnotes 6 필기 이전은 쪽 추가·삭제, 쪽 제외와 PDF 비율·여백 변환을 지원한다.
-- Sleek 필기본(오른쪽 필기 칸이 있는 PDF)은 칸을 빼고 짝을 짓는다(`riffle/sleek_notes.py`). 필기본 쪽이 아래로
+- Sleek 필기본(필기 칸이 있는 PDF)은 칸을 빼고 짝을 짓는다(`riffle/sleek_notes.py`). Sleek moved the column from the right to
+  the left on 2026-10-29; both sides are read since 2026-12-25 (not released yet; 1.0.0 knows only the right). 필기본 쪽이 아래로
   늘어난 경우도 원래 쪽 비율 부분만 비교한다.
 - **새 파일이 Sleek 필기본이면 반복 묶음 단위로 짝짓는다**(명세 `2026-09-25-03`, `riffle/sleek_match.py`). 필기본 → 필기본은
   새 판이 정답: 결과 쪽 구조가 새 필기본 그대로이고, 반복 수가 바뀌면 옛 반복 쪽의 손필기를 상대 위치로 새 쪽에 나눠 얹으며(여럿이
@@ -68,7 +69,7 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
 
 ## 자동 검증
 
-- Python 단위·HTTP·브라우저 테스트 289개, 화면 node 시험 38개(2026-12-25). CI(`test.yml`)가 둘 다와 Docker 빌드를 돌린다
+- Python 단위·HTTP·브라우저 테스트 300개, 화면 node 시험 38개(2026-12-25). CI(`test.yml`)가 둘 다와 Docker 빌드를 돌린다
 - 화면: 빌드가 소스와 같은지(해시 대조), 화면 문구와 서버가 보내는 문구(`tests/test_plain_words.py`)에 내부 용어가 없는지, 라이트·다크 글자 대비 4.5:1,
   화면 안 순수 함수 node 시험(파일 규칙·확인할 쪽 문장·짝 바꾸기·합치기 순서)
 - Edge 1440×1000·390×844·다크 모드에서 첫 화면 거절 → 기다림 → 필기 옮기기 → 합치기 흐름, 가로 넘침·화면 오류 0
@@ -89,8 +90,6 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
 
 ## 알려진 빈틈
 
-- A Sleek notebook made from **portrait** slides (A4 or Letter) is not matched: its content box comes out as the whole page
-  (backlog, module sleek-notes-handwriting).
 - The highlighter step is measured with highlighter painted on six real lecture PDFs (`tools/check_highlight.py`), not yet
   on a real new edition.
 

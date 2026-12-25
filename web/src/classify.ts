@@ -11,6 +11,7 @@ export type Decision<T extends Named> =
   | { kind: 'handwriting'; source: T; target: T }
   | { kind: 'merge'; pdfs: T[] }
   | { kind: 'wait'; held: T[]; message: string }
+  | { kind: 'crowded'; held: T[]; message: string }
   | { kind: 'reject'; held: T[]; message: string }
 
 const HANDWRITING = ['.sdocx', '.notewise', '.goodnotes']
@@ -23,7 +24,8 @@ export function kindOf(name: string): FileKind {
 }
 
 // `held` 는 앞서 놓아 기다리던 파일, `added` 는 방금 놓은 파일이다. 따로 놓아도 모아서 정한다.
-// 받아들일 수 없는 조합이면 방금 놓은 것은 버리고 기다리던 것은 그대로 둔다.
+// A file Riffle cannot open is refused and what was waiting stays. Too many files of one kind (`crowded`) are all kept:
+// the person takes the wrong one away with ×, and the rest decides again without being dropped a second time.
 export function decide<T extends Named>(held: T[], added: T[]): Decision<T> {
   const unknown = added.filter((file) => kindOf(file.name) === 'other')
   if (unknown.length) {
@@ -37,12 +39,18 @@ export function decide<T extends Named>(held: T[], added: T[]): Decision<T> {
   const pdfs = all.filter((file) => kindOf(file.name) === 'pdf')
 
   if (handwriting.length > 1) {
-    return { kind: 'reject', held, message: '필기 파일은 한 번에 하나만 옮길 수 있습니다. 하나만 놓아 주세요.' }
+    return {
+      kind: 'crowded', held: all,
+      message: `필기 파일은 한 번에 하나만 옮깁니다. 지금 ${handwriting.length}개가 있으니 하나만 남기고 ×를 눌러 치워 주세요.`,
+    }
   }
   if (handwriting.length === 1) {
     if (pdfs.length === 1) return { kind: 'handwriting', source: handwriting[0], target: pdfs[0] }
     if (pdfs.length === 0) return { kind: 'wait', held: all, message: '필기를 옮길 새 PDF를 놓으세요.' }
-    return { kind: 'reject', held, message: '필기는 PDF 하나로 옮깁니다. 새 PDF를 하나만 놓아 주세요.' }
+    return {
+      kind: 'crowded', held: all,
+      message: `필기는 새 PDF 하나로 옮깁니다. 지금 PDF가 ${pdfs.length}개 있으니 하나만 남기고 ×를 눌러 치워 주세요.`,
+    }
   }
   if (pdfs.length >= 2) return { kind: 'merge', pdfs }
   if (pdfs.length === 1) {

@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { backend, type Held, type Saved } from './api'
 import { kindOf } from './classify'
-import { formatRanges, isDefault, key, move, syncOrder, defaultOrder, type Doc, type Ref } from './merging'
+import { formatRanges, isDefault, key, move, putBack, syncOrder, takeOut, defaultOrder, type Doc, type Ref, type Taken } from './merging'
 
 // 문서 합치기(명세 2026-09-24-01). 기본은 모든 쪽을 놓은 순서로 — 고르지 않으면 그대로 이어 붙인다(원칙 4).
 
 type Thumbs = Map<string, string>
+
+// The document removed last. It stays on the server until the next step makes the removal final, so it can come back.
+interface Removed { doc: Doc; at: number; pages: string[]; taken: Taken[] }
 
 export default function Merge({ initial }: { initial: Doc[] }) {
   const [docs, setDocs] = useState<Doc[]>(initial)
@@ -15,6 +18,8 @@ export default function Merge({ initial }: { initial: Doc[] }) {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [saved, setSaved] = useState<Saved | null>(null)
+  const [removed, setRemoved] = useState<Removed | null>(null)
+  const gone = useRef(new Set<string>())      // removed for good; a late answer of the server must not bring them back
   const thumbs = useRef<Thumbs>(new Map())
   const input = useRef<HTMLInputElement>(null)
 
@@ -24,13 +29,21 @@ export default function Merge({ initial }: { initial: Doc[] }) {
     setSaved(null)
   }
 
+  const letGo = useCallback(async (last: Removed | null) => {
+    setRemoved(null)
+    if (!last) return
+    gone.current.add(last.doc.id)
+    try { await backend.removeDocument(last.doc.id) } catch { /* ← empties the server anyway */ }
+  }, [])
+
   const add = useCallback(async (files: Held[]) => {
     const pdfs = files.filter((file) => kindOf(file.name) === 'pdf')
     if (!pdfs.length) { setError('합칠 수 있는 것은 PDF 뿐입니다.'); return }
     setBusy('여는 중')
     setError('')
     try {
-      const all = await backend.startMerge(pdfs)
+      await letGo(removed)
+      const all = (await backend.startMerge(pdfs)).filter((doc) => !gone.current.has(doc.id))
       const known = new Set(docs.map((doc) => doc.id))
       const added = all.filter((doc) => !known.has(doc.id))
       const next = new Set(selected)
@@ -42,7 +55,7 @@ export default function Merge({ initial }: { initial: Doc[] }) {
     } finally {
       setBusy('')
     }
-  }, [docs, selected, handmade])
+  }, [docs, selected, handmade, removed, letGo])
 
   // 문서를 더 놓으면 목록 끝에 붙는다.
   useEffect(() => {
@@ -62,17 +75,27 @@ export default function Merge({ initial }: { initial: Doc[] }) {
     }
   }, [add])
 
-  const remove = async (doc: Doc) => {
-    try {
-      await backend.removeDocument(doc.id)
-      const nextDocs = docs.filter((other) => other.id !== doc.id)
-      const next = new Set([...selected].filter((item) => !item.startsWith(`${doc.id}:`)))
-      setDocs(nextDocs)
-      setSelected(next)
-      setOrder((prev) => prev.filter((ref) => ref.document_id !== doc.id))
-    } catch (err) {
-      setError((err as Error).message)
-    }
+  const remove = (doc: Doc) => {
+    const { order: left, taken } = takeOut(order, doc.id)
+    const mine = [...selected].filter((item) => item.startsWith(`${doc.id}:`))
+    void letGo(removed)
+    setRemoved({ doc, at: docs.indexOf(doc), pages: mine, taken })
+    setDocs(docs.filter((other) => other.id !== doc.id))
+    setSelected(new Set([...selected].filter((item) => !mine.includes(item))))
+    setOrder(left)
+    setSaved(null)
+  }
+
+  const undoRemove = () => {
+    if (!removed) return
+    const nextDocs = [...docs]
+    nextDocs.splice(removed.at, 0, removed.doc)
+    const next = new Set([...selected, ...removed.pages])
+    setDocs(nextDocs)
+    setSelected(next)
+    setOrder(handmade ? putBack(order, removed.taken) : defaultOrder(nextDocs, next))
+    setRemoved(null)
+    setSaved(null)
   }
 
   const reorder = (from: number, to: number) => {
@@ -116,8 +139,9 @@ export default function Merge({ initial }: { initial: Doc[] }) {
         }} />
       </div>
 
-      {docs.map((doc) => (
-        <DocumentRow key={doc.id} doc={doc} selected={selected} thumbs={thumbs.current}
+      {docs.map((doc, index) => (
+        <DocumentRow key={doc.id} doc={doc} number={docs.length > 1 ? index + 1 : null}
+          selected={selected} thumbs={thumbs.current}
           onToggle={(page) => {
             const next = new Set(selected)
             const item = `${doc.id}:${page}`
@@ -129,13 +153,19 @@ export default function Merge({ initial }: { initial: Doc[] }) {
             indices.forEach((index) => next.add(`${doc.id}:${index}`))
             choose(next)
           }}
-          onRemove={() => void remove(doc)} />
+          onRemove={() => remove(doc)} />
       ))}
+      {removed && (
+        <div className="note removed t-body" role="status">
+          <span>뺀 문서 · {removed.doc.name}</span>
+          <button className="button quiet" onClick={undoRemove} disabled={Boolean(busy)}>되돌리기</button>
+        </div>
+      )}
 
       <div className="result-head">
         <div className="t-title">결과 {order.length}쪽</div>
         {!isDefault(order, docs) && (
-          <button className="button quiet" onClick={() => { setOrder(defaultOrder(docs, selected)); setHandmade(false) }}>
+          <button className="button quiet" onClick={() => { setOrder(defaultOrder(docs, selected)); setHandmade(false); setSaved(null) }}>
             순서 되돌리기
           </button>
         )}
@@ -166,8 +196,8 @@ function allKeys(docs: Doc[]): Set<string> {
   return new Set(docs.flatMap((doc) => doc.pages.map((page) => `${doc.id}:${page.index}`)))
 }
 
-function DocumentRow({ doc, selected, thumbs, onToggle, onRange, onRemove }: {
-  doc: Doc; selected: Set<string>; thumbs: Thumbs
+function DocumentRow({ doc, number, selected, thumbs, onToggle, onRange, onRemove }: {
+  doc: Doc; number: number | null; selected: Set<string>; thumbs: Thumbs
   onToggle: (page: number) => void; onRange: (indices: number[]) => void; onRemove: () => void
 }) {
   const chosen = doc.pages.filter((page) => selected.has(`${doc.id}:${page.index}`)).map((page) => page.index)
@@ -175,13 +205,17 @@ function DocumentRow({ doc, selected, thumbs, onToggle, onRange, onRemove }: {
   const [text, setText] = useState(shown)
   const [problem, setProblem] = useState('')
   const [editing, setEditing] = useState(false)
-  useEffect(() => { if (!editing) setText(shown) }, [shown, editing])
+  const visit = useRef(0)
+  // The field shows the chosen pages, except while the person writes and while what they wrote is wrong: their text stays
+  // until it is corrected. Choosing pages another way answers the question too.
+  useEffect(() => { setProblem('') }, [shown])
+  useEffect(() => { if (!editing && !problem) setText(shown) }, [shown, editing, problem])
 
   const apply = async () => {
-    setEditing(false)
+    const mine = visit.current
     const value = text.trim()
-    if (value === shown) return
     try {
+      if (value === shown) { setProblem(''); return }
       const indices = value === '' ? [] : value === '전체'
         ? doc.pages.map((page) => page.index)
         : await backend.parseRange(value, doc.page_count)
@@ -189,17 +223,20 @@ function DocumentRow({ doc, selected, thumbs, onToggle, onRange, onRemove }: {
       onRange(indices)
     } catch (err) {
       setProblem((err as Error).message)
+    } finally {
+      if (mine === visit.current) setEditing(false)      // not when the person is already writing again
     }
   }
 
   return (
     <div className="doc">
       <div className="doc-head">
+        {number !== null && <span className="badge">{number}번 문서</span>}
         <b className="t-body doc-name">{doc.name}</b>
         <label className="range t-caption">
           쪽
-          <input value={text} placeholder="고른 쪽 없음" aria-label={`${doc.name} 쪽 범위`}
-            onFocus={() => setEditing(true)} onChange={(event) => setText(event.target.value)}
+          <input value={text} placeholder="고른 쪽 없음" aria-label={`${doc.name} 쪽 범위`} aria-invalid={Boolean(problem)}
+            onFocus={() => { visit.current += 1; setEditing(true) }} onChange={(event) => setText(event.target.value)}
             onBlur={() => void apply()} onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur() }} />
         </label>
         <button className="back" onClick={onRemove} aria-label={`${doc.name} 빼기`}>빼기</button>

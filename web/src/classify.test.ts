@@ -34,16 +34,30 @@ test('PDF 하나만이면 둘 다 받을 수 있다고 말하며 기다린다', 
 
 test('그 밖의 조합은 무엇이 안 되는지 말하고, 기다리던 파일은 그대로 둔다', () => {
   const held = [f('a.pdf')]
-  const twoNotes = decide([], [f('a.sdocx'), f('b.notewise')])
-  assert.equal(twoNotes.kind, 'reject')
   const unknown = decide(held, [f('memo.docx')])
   assert.equal(unknown.kind, 'reject')
   if (unknown.kind === 'reject') {
     assert.deepEqual(unknown.held, held)
     assert.match(unknown.message, /memo\.docx/)
   }
-  const tooManyTargets = decide([], [f('a.sdocx'), f('b.pdf'), f('c.pdf')])
-  assert.equal(tooManyTargets.kind, 'reject')
+})
+
+test('너무 많이 놓으면 모두 들고 있다가, 하나를 치우면 남은 것으로 정한다', () => {
+  const wrong = f('wrong.pdf')
+  const crowded = decide([wrong], [f('a.sdocx'), f('b.pdf')])
+  assert.equal(crowded.kind, 'crowded')
+  if (crowded.kind !== 'crowded') return
+  assert.equal(crowded.held.length, 3)
+  assert.match(crowded.message, /PDF가 2개/)
+  assert.equal(decide(crowded.held.filter((file) => file !== wrong), []).kind, 'handwriting')
+
+  const twoNotes = decide([], [f('a.sdocx'), f('b.notewise'), f('c.pdf')])
+  assert.equal(twoNotes.kind, 'crowded')
+  if (twoNotes.kind === 'crowded') assert.match(twoNotes.message, /필기 파일.*2개/)
+})
+
+test('마지막 파일을 치우면 할 말이 없다', () => {
+  assert.deepEqual(decide([], []), { kind: 'wait', held: [], message: '' })
 })
 
 test('따로 놓아도 모아서 정한다', () => {

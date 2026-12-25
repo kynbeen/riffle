@@ -75,12 +75,12 @@ function DropScreen({ onStart }: { onStart: (screen: Screen) => void }) {
   const heldRef = useRef(held)
   heldRef.current = held
 
-  const accept = useCallback(async (added: Held[]) => {
-    if (!added.length) return
-    const decision = decide(heldRef.current, added)
-    if (decision.kind === 'wait') {
+  // Files that wait and files just dropped decide together. Taking a file away decides again with the ones that are left.
+  const consider = useCallback(async (waiting: Held[], added: Held[]) => {
+    const decision = decide(waiting, added)
+    if (decision.kind === 'wait' || decision.kind === 'crowded') {
       setHeld(decision.held)
-      setMessage({ text: decision.message, error: false })
+      setMessage({ text: decision.message, error: decision.kind === 'crowded' })
       return
     }
     if (decision.kind === 'reject') {
@@ -103,6 +103,14 @@ function DropScreen({ onStart }: { onStart: (screen: Screen) => void }) {
       setMessage({ text: (error as Error).message, error: true })
     }
   }, [onStart])
+  const accept = useCallback(async (added: Held[]) => {
+    if (added.length) await consider(heldRef.current, added)
+  }, [consider])
+  const takeAway = (file: Held) => {
+    const left = held.filter((other) => other !== file)
+    setHeld(left)
+    void consider(left, [])
+  }
 
   // 창 어디에 놓아도 받는다. 데스크톱 창에서는 브라우저가 경로를 알려 주지 않아 Python 이 밀어 준다.
   useEffect(() => {
@@ -149,7 +157,14 @@ function DropScreen({ onStart }: { onStart: (screen: Screen) => void }) {
         <span><b>PDF 여러 개</b> → 문서 합치기</span>
       </div>
       {held.length > 0 && (
-        <div className="held">{held.map((file) => <span className="chip" key={file.name}>{file.name}</span>)}</div>
+        <div className="held">
+          {held.map((file, index) => (
+            <span className="chip" key={`${file.name}:${index}`}>
+              {file.name}
+              {!busy && <button className="chip-away" onClick={() => takeAway(file)} aria-label={`${file.name} 치우기`} title="치우기">×</button>}
+            </span>
+          ))}
+        </div>
       )}
       {message.text && <div className={`message t-body${message.error ? ' error' : ''}`} role="status">{message.text}</div>}
       {busy ? (

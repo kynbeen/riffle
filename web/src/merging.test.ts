@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { defaultOrder, formatRanges, isDefault, key, move, syncOrder, type Doc } from './merging.ts'
+import { defaultOrder, formatRanges, isDefault, key, move, putBack, syncOrder, takeOut, type Doc } from './merging.ts'
 
 const doc = (id: string, count: number): Doc => ({
   id, name: `${id}.pdf`, page_count: count,
@@ -33,6 +33,14 @@ test('쪽을 끌어 옮긴다', () => {
   assert.equal(move(order, 1, 1), order)
   assert.equal(isDefault(order, docs), true)
   assert.equal(isDefault(move(order, 4, 0), docs), false)
+})
+
+test('뺀 문서는 있던 자리로 되돌아온다', () => {
+  const mixed = move(defaultOrder(docs, all), 4, 1)          // a1 b2 a2 a3 b1
+  const { order, taken } = takeOut(mixed, 'b')
+  assert.deepEqual(keys(order), ['a:0', 'a:1', 'a:2'])
+  assert.deepEqual(keys(putBack(order, taken)), keys(mixed))
+  assert.deepEqual(keys(putBack(order.slice(0, 1), taken)), ['a:0', 'b:1', 'b:0'])     // the line became shorter
 })
 
 test('고른 쪽을 범위 글로 적는다', () => {

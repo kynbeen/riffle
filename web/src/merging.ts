@@ -49,6 +49,23 @@ export function move(order: Ref[], from: number, to: number): Ref[] {
   return next
 }
 
+// A document taken out of the result line, with the place each of its pages had, so that it can be put back.
+export interface Taken { ref: Ref; at: number }
+
+export function takeOut(order: Ref[], documentId: string): { order: Ref[]; taken: Taken[] } {
+  return {
+    order: order.filter((ref) => ref.document_id !== documentId),
+    taken: order.flatMap((ref, at) => (ref.document_id === documentId ? [{ ref, at }] : [])),
+  }
+}
+
+// Every page returns to its old place. If the line became shorter meanwhile, the rest goes to its end.
+export function putBack(order: Ref[], taken: Taken[]): Ref[] {
+  const next = [...order]
+  for (const { ref, at } of taken) next.splice(at, 0, ref)
+  return next
+}
+
 // 고른 쪽(0부터)을 사람이 쓰는 범위 글로: [0,1,2,4,7,8,9] 10쪽 → "1-3, 5, 8-". 전부면 "전체", 없으면 "".
 export function formatRanges(indices: number[], count: number): string {
   const sorted = [...new Set(indices)].sort((a, b) => a - b)

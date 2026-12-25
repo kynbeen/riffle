@@ -115,6 +115,11 @@ button, input { font: inherit; color: inherit; }
 .drop .rules b { color: var(--text); font-weight: 600; }
 .held { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .chip { padding: 4px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; }
+.chip-away {
+  border: 0; background: transparent; color: var(--text-2); cursor: pointer; border-radius: 999px;
+  width: 28px; height: 28px; margin: -4px -8px -4px 4px; padding: 0; font-size: 16px; line-height: 1;
+}
+.chip-away:hover { background: var(--bg-hover); color: var(--text); }
 .message { max-width: 440px; }
 .message.error { color: var(--danger); }
 
@@ -187,6 +192,9 @@ button, input { font: inherit; color: inherit; }
   width: 180px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg);
 }
 .range input:focus { border-color: var(--accent); outline: none; }
+.range input[aria-invalid='true'] { border-color: var(--danger); }
+.removed { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.removed span { overflow-wrap: anywhere; }
 .merge-strip .tile { flex: 0 0 104px; display: grid; gap: 4px; justify-items: center; }
 .tile-face {
   width: 100%; padding: 0; border: 1.5px solid transparent; border-radius: 6px; background: #fff; cursor: pointer;
@@ -199,7 +207,7 @@ button, input { font: inherit; color: inherit; }
 .tile-label { white-space: nowrap; }
 .tile-move { display: flex; gap: 4px; }
 .mini {
-  border: 0; border-radius: 6px; width: 24px; height: 20px; padding: 0; cursor: pointer;
+  border: 0; border-radius: 6px; width: 44px; height: 28px; padding: 0; cursor: pointer;
   background: var(--bg-hover); color: var(--text); line-height: 1;
 }
 .mini:disabled { opacity: 0.3; cursor: default; }
@@ -313,6 +321,12 @@ button, input { font: inherit; color: inherit; }
   .links-head, .band { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); }
   .links { --tile: 100%; }
   .viewer-pages.many { grid-template-columns: 1fr; }
+}
+
+/* A finger needs about 44px. Narrow screens count as touch screens even when the browser does not say so. */
+@media (max-width: 720px), (pointer: coarse) {
+  .mini { height: 44px; }
+  .chip-away { width: 44px; height: 44px; margin-block: -12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

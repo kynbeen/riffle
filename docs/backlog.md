@@ -254,9 +254,10 @@ Sleek 쪽 기록: `sleek/docs/specs/2026-09-16-03-다음-작업-백로그.md` �
   - Source: session 2026-12-25, found while checking B29 on real notebooks
   - Change: fix
   - Done 2026-12-25: riffle/sleek_notes.py reads both sides, page_ink.py keeps the place on the column when it changes sides, sleek_match.py pairs front pages behind a cover. tests/test_sleek_left.py (failed before). 27 of 27 real notebooks recognised (2 before), every slide paired with its page, the two with the column on the right unchanged; 240 fuzz runs without a lost or misplaced stroke.
-- [ ] **B32 · Correct one phrase of the charter** [you] AGENTS.md, Users: "a PDF with a note column on the right". The column stands on the left since 2026-10-29. Proposal: "a PDF with a note column beside each slide". A charter change is yours to decide.
+- [x] **B32 · Correct one phrase of the charter** [you] AGENTS.md, Users: "a PDF with a note column on the right". The column stands on the left since 2026-10-29. Proposal: "a PDF with a note column beside each slide". A charter change is yours to decide.
   - Source: session 2026-12-25
   - Change: none
+  - Done 2026-12-25: The person approved the wording, 2026-12-25
 
 ## 모듈: 남은 형식과 변경 통합 (remaining-formats)
 

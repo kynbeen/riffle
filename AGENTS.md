@@ -2,7 +2,7 @@
 
 **Charter:** riffle
 **Level:** project
-**Version:** 0.1.0
+**Version:** 0.1.1
 **Adopts:** ux-principles, engine-and-entrances, product-names-and-versions
 
 ## Purpose
@@ -19,7 +19,7 @@ The details behind this summary are in [the UX philosophy](docs/UX-%EC%B2%A0%ED%
 ## Users
 
 A medical student, not an engineer, plus classmates and friends; anyone may reach the web app, which has no login. The usual job
-is moving old notes onto a new edition of a lecture PDF or a Sleek notebook PDF (a PDF with a note column on the right);
+is moving old notes onto a new edition of a lecture PDF or a Sleek notebook PDF (a PDF with a note column beside each slide);
 merging pages from several PDFs is occasional. They use the desktop app on their own Windows PC, the web app (installable as an
 app) on other devices, and export the note files from their tablet themselves.
 

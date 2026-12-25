@@ -195,6 +195,9 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
   - Done 2026-12-25: Wrong range text stays, the list shows the result line's document numbers, move buttons 44x28 (44x44 on narrow and touch screens), a removed document can be put back with its pages and order. tests/test_screen_flow.py, web/src/merging.test.ts (failed before).
 - [x] **B23** 서버 오류 문구를 사람 말로(예: 「정렬 배율을 정할 수 없습니다」). 화면 문구 자동 검사가 서버 문구까지 보게 한다.
   - Done 2026-12-25: riffle/plain_words.py translates every failure and remark for desktop and web; the engine's messages are unchanged. tests/test_plain_words.py reads all messages of the package (failed before).
+- [ ] **B30 · Decide when to release the changes of 2026-12-25 (B21 to B25)** [you] They are on main only; the installed app and the web still run the released version. While trying them (B20), also move one lecture whose new edition has new highlighter: the highlighter step was measured only with painted highlighter.
+  - Source: docs/handoffs/2026-12-25-01-Backlog-B21-to-B25-without-a-device.md
+  - Change: none
 
 ## 모듈: 손필기를 Sleek 필기 산출물로 옮기기 (sleek-notes-handwriting) — 2026-09-24 1차 구현
 

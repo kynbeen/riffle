@@ -1,9 +1,10 @@
 # Riffle 현재 상태
 
-**기준일:** 2026-12-25 (Riffle 1.1.0 — 태그 `v1.1.0`. 설치 파일은 GitHub Release, 웹은 <https://useriffle.onrender.com>)
+**기준일:** 2026-12-26 (Riffle 1.1.1 — 태그 `v1.1.1`. 설치 파일은 GitHub Release, 웹은 <https://useriffle.onrender.com>)
 
 Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인을 **건너뛰고** 냈다(사용자 결정 2026-09-27).
 Riffle 1.1.0 was released on 2026-12-25 with the user's approval; the try on the tablet with a real handwritten notebook (backlog B20) is still open.
+Riffle 1.1.1 was released on 2026-12-26 with the user's approval: no card for a page that looks practically the same when the next one is clearly further (backlog B33).
 
 이 문서는 현재 구현과 검증 상태를 찾는 시작점이다. 날짜가 붙은 `docs/specs/`와
 `docs/handoffs/`는 당시 결정과 증거를 보존하는 변경 이력이며, 후속 문서가 승계할 수 있다.
@@ -27,6 +28,8 @@ Riffle 1.1.0 was released on 2026-12-25 with the user's approval; the try on the
   쪽 · 달라진 쪽 · 똑같은 쪽이 둘 · 자리가 많이 달라짐), 화면이 사람 말로 카드에 올린다. 카드마다 `맞아요`·`다른 쪽`·`빼기`.
   새 판에서 **순서가 바뀐 쪽**은 보통 짝만큼 닮았으면 카드 없이 다시 짝짓고(`riffle/reorder.py`, 엔진 뒤에 덧붙임), 애매하면
   옛 쪽과 후보 새 쪽을 나란히 놓은 "같은 쪽일까요?" 카드로 묻는다(명세 `2026-09-25-01`).
+  Since 1.1.1 a pair of pages that look practically the same (distance up to 0.02) needs half the usual lead over the next page (0.04), so a neighbor that differs by
+  one line no longer brings a card. `tools/reorder_gate.py check` measures every change of these conditions.
   Pages that differ only by new highlighter are paired in one more step after that (`riffle/highlight.py`, 2026-12-25, since
   1.1.0); `match_pages`, which Sleek calls, is unchanged.
   `봐야 할 쪽` · `연결 보기` 두 보기(2026-09-25 `모든 쪽` 격자를 연결 보기로 바꿈 — 명세 `2026-09-25-03`). 연결 보기는 걸러 보기
@@ -70,7 +73,7 @@ Riffle 1.1.0 was released on 2026-12-25 with the user's approval; the try on the
 
 ## 자동 검증
 
-- Python 단위·HTTP·브라우저 테스트 300개, 화면 node 시험 38개(2026-12-25). CI(`test.yml`)가 둘 다와 Docker 빌드를 돌린다
+- Python 단위·HTTP·브라우저 테스트 317개, 화면 node 시험 38개(2026-12-26). CI(`test.yml`)가 둘 다와 Docker 빌드를 돌린다
 - 화면: 빌드가 소스와 같은지(해시 대조), 화면 문구와 서버가 보내는 문구(`tests/test_plain_words.py`)에 내부 용어가 없는지, 라이트·다크 글자 대비 4.5:1,
   화면 안 순수 함수 node 시험(파일 규칙·확인할 쪽 문장·짝 바꾸기·합치기 순서)
 - Edge 1440×1000·390×844·다크 모드에서 첫 화면 거절 → 기다림 → 필기 옮기기 → 합치기 흐름, 가로 넘침·화면 오류 0

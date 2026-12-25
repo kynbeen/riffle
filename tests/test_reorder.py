@@ -53,6 +53,16 @@ class ReorderTests(unittest.TestCase):
         self.assertEqual([pair.target_index for pair in result.match.pairs], [0, 1, 2])
         self.assertTrue(all(pair.confident for pair in result.match.pairs))
 
+    def test_a_page_that_looks_the_same_is_settled_when_the_next_one_is_clearly_further(self):
+        # Slides that build up line by line: the next slide differs from this one by 0.07.
+        clear = MatchResult((PagePair(0, 0, 0.0, 0.5), PagePair(1, 1, 0.01, 0.07)))
+        self.assertEqual(len(clear.uncertain), 1)                       # what Sleek reads stays as it was
+        self.assertEqual(pair_reordered(clear, [A, B], [A, B]).match.uncertain, ())
+        for doubtful in (PagePair(1, 1, 0.01, 0.01), PagePair(1, 1, 0.3, 0.07)):          # too near, or not the same page
+            with self.subTest(pair=doubtful):
+                match = MatchResult((PagePair(0, 0, 0.0, 0.5), doubtful))
+                self.assertEqual(pair_reordered(match, [A, C], [A, D]).match.uncertain, (doubtful,))
+
     def test_a_confident_pair_is_never_touched(self):
         match = MatchResult((PagePair(0, 0, 0.0), PagePair(1, 1, 0.1, 0.5), PagePair(2, None)))
         result = pair_reordered(match, [A, B, B], [A, B])

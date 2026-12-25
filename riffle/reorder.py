@@ -17,7 +17,15 @@
 **가장 닮은 쪽.** 끝내 짝도 후보도 없는 옛 쪽에는 새 PDF 전체에서 가장 닮은 쪽을 알려 준다. 화면은 `다른 쪽`
 띠를 거기서 시작할 뿐 "같은 쪽" 이라고 말하지 않는다 — 후보 기준을 넓히면 빠진 쪽에 엉뚱한 후보를 내밀었다(25%).
 
+**Pages that look the same.** Slides that build up line by line differ by less than the 0.08 the engine asks for, and gave cards
+although the right page was there, the same to the pixel. For a pair at most ``_SAME_DISTANCE`` apart, ``_SAME_MARGIN`` is enough.
+Lowering the margin for every pair is not possible: it puts a page on one of another document without a card. The values were found
+by trying every combination (``tools/reorder_gate.py grid same``, 2026-12-25): 0.01 to 0.25 and 0.01 to 0.05 all pass, and these are
+on the careful side of that. Only this step knows the rule: such a pair gets no margin here, which means "nothing else comes near",
+and the numbers Sleek reads stay what they were.
+
 측정: ``tools/check_reorder.py`` (새 PDF 쪽 순서를 일부러 섞어 되찾는지 잰다). 이 판정을 바꿀 때는 그 표를 비교한다.
+Whether a change may be merged is decided by ``tools/reorder_gate.py check``.
 
 엔진은 바꾸지 않는다. Sleek 이 ``match_pages`` 를 사람 없이 직접 부르므로(``tests/test_sleek_engine_contract.py``)
 그 결과는 그대로이고, 이 단계는 필기 옮기기의 분석에서만 덧붙는다.
@@ -25,7 +33,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .page_match import (
     _UNCERTAIN_DISTANCE,
@@ -35,6 +43,9 @@ from .page_match import (
     PagePair,
     distance,
 )
+
+_SAME_DISTANCE = 0.02
+_SAME_MARGIN = 0.04
 
 
 @dataclass(frozen=True)
@@ -76,9 +87,20 @@ def closest_pages(
     return closest
 
 
+def _same_page(apart: float | None, margin: float | None) -> bool:
+    return apart is not None and margin is not None and apart <= _SAME_DISTANCE and margin >= _SAME_MARGIN
+
+
+def _settled(match: MatchResult) -> MatchResult:
+    """Takes the doubt from pairs of pages that look the same."""
+    return MatchResult(tuple(replace(pair, margin=None) if pair.matched and not pair.confident and _same_page(pair.distance, pair.margin)
+                             else pair for pair in match.pairs))
+
+
 def pair_reordered(
     match: MatchResult, source: list[PageFingerprint], target: list[PageFingerprint]
 ) -> Reorder:
+    match = _settled(match)
     doubtful = [pair for pair in match.pairs if pair.matched and not pair.confident]
     holds = {pair.source_index: pair.target_index for pair in doubtful}     # 자신 없는 짝의 지금 상대
     olds = [pair.source_index for pair in match.pairs if pair.target_index is None] + list(holds)
@@ -99,14 +121,14 @@ def pair_reordered(
             if best > _UNCERTAIN_DISTANCE:
                 continue
             margin = runner_up(old, new) - best
-            if margin >= _UNCERTAIN_MARGIN:
+            if margin >= _UNCERTAIN_MARGIN or _same_page(best, margin):
                 # 두 옛 쪽이 같은 새 쪽을 고를 수는 없다 — 둘 다 뚜렷이 가까울 수는 없으므로.
                 if holds.get(old) != new:
                     chosen[new] = PagePair(old, new, best, None if math.isinf(margin) else margin)
             elif old not in holds:
                 candidates[old] = new
 
-    result = reseat(match, chosen)
+    result = _settled(reseat(match, chosen))
     return Reorder(result, tuple(sorted(pair.source_index for pair in chosen.values())), candidates,
                    closest_pages(result, candidates, source, target), (source, target))
 

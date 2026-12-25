@@ -120,7 +120,7 @@ button, input { font: inherit; color: inherit; }
   width: 28px; height: 28px; margin: -4px -8px -4px 4px; padding: 0; font-size: 16px; line-height: 1;
 }
 .chip-away:hover { background: var(--bg-hover); color: var(--text); }
-.message { max-width: 440px; }
+.message { max-width: 440px; word-break: keep-all; overflow-wrap: anywhere; }
 .message.error { color: var(--danger); }
 
 .button {

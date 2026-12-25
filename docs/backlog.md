@@ -187,11 +187,14 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
 - [ ] **B20 · 단위 7 — 사용자 실사용 확인.** 실제 강의로 1·2번 일(족첵 새 판·Sleek 필기본으로 옮기기), 데스크톱 창에 파일을
   끌어다 놓기, 저장한 Samsung Notes 결과를 태블릿에서 끝 쪽까지 열기. 사용자 "됐다"로 닫는다.
 - [x] 카드에 오르지 않은 쪽이 틀렸을 때 고칠 길 — 명세 `2026-09-25-01` 단위 4(모든 쪽 격자에서 크게 보고 고치기)로 닫음.
-- [ ] **B21** 첫 화면에서 잘못 놓은 파일을 치울 수 없다(2026-09-25 재현). PDF를 잘못 놓은 뒤 맞는 두 파일을 놓으면 "새 PDF를
+- [x] **B21** 첫 화면에서 잘못 놓은 파일을 치울 수 없다(2026-09-25 재현). PDF를 잘못 놓은 뒤 맞는 두 파일을 놓으면 "새 PDF를
   하나만 놓아 주세요" 만 나오고 잘못 놓은 PDF가 계속 붙잡혀 있다. 파일 표시에 `×`, 오류 문구에 무엇이 걸려 있는지.
-- [ ] **B22** 문서 합치기의 작은 것들(2026-09-25 평가): 범위 칸 오류 때 쓴 글이 사라짐 · 결과 줄의 "1번 문서" 번호가 위 목록에
+  - Done 2026-12-25: Every waiting file has a ×; files that do not fit together are all kept and the message says what is in the way. tests/test_screen_flow.py: taking a wrong PDF away starts the transfer (failed before).
+- [x] **B22** 문서 합치기의 작은 것들(2026-09-25 평가): 범위 칸 오류 때 쓴 글이 사라짐 · 결과 줄의 "1번 문서" 번호가 위 목록에
   없음 · `‹ ›` 단추 24×20px(좁은 화면에서 누르기 어려움) · 문서 `빼기` 되돌리기 없음.
-- [ ] **B23** 서버 오류 문구를 사람 말로(예: 「정렬 배율을 정할 수 없습니다」). 화면 문구 자동 검사가 서버 문구까지 보게 한다.
+  - Done 2026-12-25: Wrong range text stays, the list shows the result line's document numbers, move buttons 44x28 (44x44 on narrow and touch screens), a removed document can be put back with its pages and order. tests/test_screen_flow.py, web/src/merging.test.ts (failed before).
+- [x] **B23** 서버 오류 문구를 사람 말로(예: 「정렬 배율을 정할 수 없습니다」). 화면 문구 자동 검사가 서버 문구까지 보게 한다.
+  - Done 2026-12-25: riffle/plain_words.py translates every failure and remark for desktop and web; the engine's messages are unchanged. tests/test_plain_words.py reads all messages of the package (failed before).
 
 ## 모듈: 손필기를 Sleek 필기 산출물로 옮기기 (sleek-notes-handwriting) — 2026-09-24 1차 구현
 
@@ -232,11 +235,16 @@ Sleek 쪽 기록: `sleek/docs/specs/2026-09-16-03-다음-작업-백로그.md` �
       옛 필기본에는 메타데이터가 없으므로 이 방법이 어차피 필요하다.
 - [x] **정렬 품질 경고.** 비교를 원래 쪽 상자로 좁혀 오경고가 없어졌다(실측 "확인 필요" 0건).
 - [x] **결과물.** 필기 산출물을 배경으로 한 새 필기 앱 파일(기존 흐름 그대로). 캔버스 폭은 Samsung Notes 처럼 1848 고정.
-- [ ] **B24 · 형광펜이 새로 칠해진 쪽의 짝짓기.** 밝기 지문이 노란 칠에 흔들린다. 색을 빼고 비교하는 등 따로 판다.
+- [x] **B24 · 형광펜이 새로 칠해진 쪽의 짝짓기.** 밝기 지문이 노란 칠에 흔들린다. 색을 빼고 비교하는 등 따로 판다.
   (2026-09-25: 이 항목의 근거였던 1주차(3) 24·33쪽은 순서 바뀜이었다 — 형광펜 때문에 짝을 못 지은 실제 예는 아직 없다.)
-- [ ] **B25** Notewise·Goodnotes 원본의 칸 위 손필기 경고(지금은 SDOCX 만).
+  - Done 2026-12-25: riffle/highlight.py, after the engine's own matching. tests/test_highlight.py (3 failed before); tools/check_highlight.py on six lecture PDFs with painted highlighter: silently wrong 0, right without a card 436 -> 632 of 660. No real example yet; real use is B20.
+- [x] **B25** Notewise·Goodnotes 원본의 칸 위 손필기 경고(지금은 SDOCX 만).
+  - Done 2026-12-25: The rule has covered all three formats since 25d54a3, only the proof was missing: tests/test_panel_ink_formats.py for Notewise and Goodnotes (fails with the rule switched off).
 - [ ] **B26 · 필기 앱 파일이 PC 로 오는 길.** 태블릿에서 사람이 내보내는 것 말고 자동 경로가 확인되지 않았다(열린 문제).
 - [ ] **B27** 사용자가 주로 쓰는 필기 앱 형식을 확인해 그 형식부터 한다.
+- [ ] **B29 · Sleek notebooks made from portrait slides are not matched** [auto] A4 or Letter portrait slides with the note column: 0 of 4 pages paired (landscape 4 of 4). ink_box in riffle/alignment.py renders the clipped lecture part; when its width is not a whole number of pixels the last column shows the note column, the background is read wrongly, and the content box becomes the whole page. riffle/highlight.py clean_fingerprint has the same corner rule. The fix changes what match_pages gives Sleek, so check it against tests/test_sleek_engine_contract.py and one real notebook.
+  - Source: session 2026-12-25, found by tests/test_panel_ink_formats.py
+  - Change: fix
 
 ## 모듈: 남은 형식과 변경 통합 (remaining-formats)
 

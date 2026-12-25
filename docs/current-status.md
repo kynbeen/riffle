@@ -16,12 +16,18 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
   `2026-09-24-01`). Sleek 이 사람 없이 Riffle 엔진을 부르는 경로는 남아 있고 `tests/test_sleek_engine_contract.py`가 지킨다.
 - 화면은 명세 `2026-09-24-01`과 `docs/UX-철학.md`로 처음부터 다시 만들었다. 첫 화면은 놓는 곳 하나이고,
   놓은 파일로 할 일이 정해진다(필기 파일 + 새 PDF → 필기 옮기기, PDF 여러 개 → 문서 합치기).
+  Since 2026-12-25 (not released yet) every waiting file has a `×`; files that do not fit together are all kept until one
+  is taken away.
 - 문서 합치기: 놓은 순서대로 모든 쪽이 기본. 쪽 그림 누르기와 범위 칸이 같은 상태를 가리키고, 결과 줄에서 끌기나
   `‹ ›`로 순서를 바꾼다. 쪽 그림은 보일 때만 불러온다.
+  Since 2026-12-25 (not released yet): wrong range text stays in its field, the list shows the document numbers of the
+  result line, a removed document can be put back, and a result is never saved over a PDF it was made from.
 - 필기 옮기기: 서버 `riffle/review.py`가 기계가 자신 없는 쪽만 골라 이유 종류를 붙이고(칸 위 손필기 · 새 PDF 에 없는
   쪽 · 달라진 쪽 · 똑같은 쪽이 둘 · 자리가 많이 달라짐), 화면이 사람 말로 카드에 올린다. 카드마다 `맞아요`·`다른 쪽`·`빼기`.
   새 판에서 **순서가 바뀐 쪽**은 보통 짝만큼 닮았으면 카드 없이 다시 짝짓고(`riffle/reorder.py`, 엔진 뒤에 덧붙임), 애매하면
   옛 쪽과 후보 새 쪽을 나란히 놓은 "같은 쪽일까요?" 카드로 묻는다(명세 `2026-09-25-01`).
+  Pages that differ only by new highlighter are paired in one more step after that (`riffle/highlight.py`, 2026-12-25, not
+  released yet); `match_pages`, which Sleek calls, is unchanged.
   `봐야 할 쪽` · `연결 보기` 두 보기(2026-09-25 `모든 쪽` 격자를 연결 보기로 바꿈 — 명세 `2026-09-25-03`). 연결 보기는 걸러 보기
   (순서 바뀜·새로 생긴 쪽·옛 쪽째 남김·여러 쪽 모음·칸 필기 옮김·볼 쪽·직접 고친 쪽·뺀 쪽)를 흐리게 보여 준다. 쪽을 누르면 크게
   보기(옛 쪽·새 쪽 나란히, 모인 쪽은 옛 쪽마다)에서 `다른 쪽`·`빼기`/`다시 넣기`로 고친다 — 자동으로 맞춘 쪽도 고칠 수 있다.
@@ -53,6 +59,8 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
 - 배경 배치와 비교 미리보기는 PDF의 CropBox·원점 이동·직각 회전을 유지한다. 데스크톱 배치를 원본
   렌더링 픽셀에 대조하는 회귀 테스트를 포함한다.
 - 데스크톱·웹은 PyMuPDF를 유지한다. 개인 사용과 배포의 라이선스 조건은 README에 구분한다.
+- Failures and remarks from the server reach the screen only through `riffle/plain_words.py`; the engine keeps its own
+  messages, which go to the log (2026-12-25, not released yet).
 - 버전은 깃 태그 `vMAJOR.MINOR.PATCH`(모든 제품 공통 원칙)에서 파생한다. NotEditor 시절 태그는 `noteditor-v1.0.0`~`-v1.2.0` 으로
   옮겨 버전 계산(`git describe --match "v[0-9]*"`)에서 뺐다. 개발 체크아웃은 남은 빌드 파일보다 `git describe` 를 먼저 본다.
 - 웹(Render 작업공간 `riffle` 의 서비스 `useriffle`)은 `release` 가지를 따라 배포되고, 그 가지는 릴리스 태그 때만 `release.yml` 이 옮긴다 — `main` 의
@@ -60,8 +68,8 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
 
 ## 자동 검증
 
-- Python 단위·HTTP 테스트 252개, 화면 node 시험 35개(2026-09-27). CI(`test.yml`)가 둘 다와 Docker 빌드를 돌린다
-- 화면: 빌드가 소스와 같은지(해시 대조), 화면 문구에 내부 용어가 없는지, 라이트·다크 글자 대비 4.5:1,
+- Python 단위·HTTP·브라우저 테스트 289개, 화면 node 시험 38개(2026-12-25). CI(`test.yml`)가 둘 다와 Docker 빌드를 돌린다
+- 화면: 빌드가 소스와 같은지(해시 대조), 화면 문구와 서버가 보내는 문구(`tests/test_plain_words.py`)에 내부 용어가 없는지, 라이트·다크 글자 대비 4.5:1,
   화면 안 순수 함수 node 시험(파일 규칙·확인할 쪽 문장·짝 바꾸기·합치기 순서)
 - Edge 1440×1000·390×844·다크 모드에서 첫 화면 거절 → 기다림 → 필기 옮기기 → 합치기 흐름, 가로 넘침·화면 오류 0
 - 사람이 돌리는 측정: `tools/check_review_screen.py`(검토 화면 실제 파일 브라우저 확인, `--notes` 는 필기본 → 필기본), `tools/check_reorder.py`(새 PDF 쪽
@@ -81,7 +89,10 @@ Riffle 1.0.0 은 아래 「아직 닫히지 않은 검증」의 실사용 확인
 
 ## 알려진 빈틈
 
-- 서버가 보내는 오류 문구(예: 「정렬 배율을 정할 수 없습니다」)는 화면 문구 자동 검사 밖이다.
+- A Sleek notebook made from **portrait** slides (A4 or Letter) is not matched: its content box comes out as the whole page
+  (backlog, module sleek-notes-handwriting).
+- The highlighter step is measured with highlighter painted on six real lecture PDFs (`tools/check_highlight.py`), not yet
+  on a real new edition.
 
 완료되지 않은 실기 검증은 자동 테스트 통과로 대신 닫지 않는다. 입력 원본은 항상 읽기 전용으로
 다루고 결과는 새 파일로 저장한다.

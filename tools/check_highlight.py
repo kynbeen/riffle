@@ -9,6 +9,10 @@ in ten colours, and the edition is then left in order, shuffled, or given foreig
 Per old page: right · silently wrong (on another page, and no card; **one of these makes the run fail**) · wrong (card) ·
 right (card) · candidate · missed. "Before" is the pairing without the highlighter step. For an old page the new edition no
 longer has, right means that it stays without a pair.
+
+2026-12-25, six lecture PDFs (pharmacology, preventive medicine; up to 40 pages each): silently wrong 0 before and after.
+Right without a card, half the lines painted: in order 109 -> 158 of 165, shuffled 436 -> 632 of 660, with foreign pages
+457 -> 635 of 660.
 """
 from __future__ import annotations
 

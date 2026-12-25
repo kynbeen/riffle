@@ -17,6 +17,8 @@ npm run dev          # 개발 서버. /api 는 켜 둔 웹 서버(python -m riff
 
 소스를 고치고 빌드를 잊으면 `tests/test_new_ui.py` 가 실패한다(빌드에 소스 해시를 새겨 대조한다).
 같은 파일이 화면 문구에 내부 용어(`원본`·`대상`·`매칭`·`mm` 같은 것)가 섞이지 않았는지도 검사한다.
+`tests/test_screen_flow.py` clicks through the first screen and the joining screen in Edge (Playwright, `requirements-dev.txt`);
+it is skipped where Edge or Playwright is missing.
 
 서버와 말하는 곳은 `src/api.ts` 하나다. 데스크톱 창(pywebview)과 웹(HTTP)의 차이는 여기서만 갈린다.
 데스크톱 창에 놓은 파일의 경로는 브라우저가 알려 주지 않아 Python(`riffle/app.py` 의 `_bind_file_drop`)이

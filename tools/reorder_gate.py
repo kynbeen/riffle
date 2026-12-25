@@ -1,8 +1,11 @@
-r"""Decides whether a change of the page pairing may be merged, and searches better threshold values (backlog B16, B18).
+r"""Judges a change of the page pairing before anybody merges it, and searches better threshold values (backlog B16, B18).
 
     python tools/reorder_gate.py collect "<old note or PDF>|<new PDF>" [...]   # once: page prints of real editions
-    python tools/reorder_gate.py check [--against origin/main]                 # may this checkout be merged? exit code 0 = yes
+    python tools/reorder_gate.py check [--against origin/main]                 # does this checkout pass? exit code 0 = yes
     python tools/reorder_gate.py grid [engine | same]                          # tries every combination of the thresholds
+
+**The person merges.** PASSED means that the change is worth asking for, not that it may go in: how handwriting finds its page
+changes only after the person said yes (backlog B17). Push the change to a branch and add an item that asks.
 
 No model takes part. Whoever changes ``riffle/reorder.py`` or ``riffle/page_match.py``, a person or a model, gets the verdict here.
 
@@ -275,7 +278,7 @@ def compare(reference_root: Path, candidate_root: Path) -> int:
     print(table("reference", before))
     print(table("this change", after))
     reasons = verdict(before, after)
-    print("\n".join(["REFUSED", *(f"- {reason}" for reason in reasons)]) if reasons else "PASSED")
+    print("\n".join(["REFUSED", *(f"- {reason}" for reason in reasons)]) if reasons else "PASSED: now the person decides on the merge")
     return 1 if reasons else 0
 
 
@@ -416,7 +419,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("collect", help="read the page prints of real editions").add_argument("pairs", nargs="+")
-    commands.add_parser("check", help="may this checkout be merged?").add_argument("--against", default="origin/main")
+    commands.add_parser("check", help="does this checkout pass?").add_argument("--against", default="origin/main")
     commands.add_parser("grid", help="try every combination of the thresholds").add_argument(
         "which", nargs="?", choices=GRIDS, default="engine")
     args = parser.parse_args()

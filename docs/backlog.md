@@ -192,10 +192,14 @@ built: `tools/reorder_gate.py`.
   (LLM 이 판정과 채점을 함께 고칠 수 있으면 채점을 느슨하게 해 점수를 올릴 수 있다.)
   - Done 2026-12-25: tools/reorder_gate.py check: no silent mistake, nothing right lost, fewer pages for the person, over 11 real pairs of editions and the saved transfers in 1,237 orders. Conditions, scoring and answers come from origin/main and the changed code runs apart, seeing page prints only; a change that touches the gate itself gets no verdict. tests/test_reorder_gate.py: a careless change is refused, a better one passes.
 - [x] **B17** 합치기는 사람이 한다 — 아침 리뷰(`/devkit:review`)처럼 예/아니오. 필기를 옮기는 판정이 조용히 바뀌면 원칙 7 이 위험하다.
-  - Done 2026-12-25: Written into the gate instead of kept as a separate step: check only says whether a change may be merged, it merges nothing, and a change of the conditions is refused as the person's decision.
-- [ ] **B18** 기준값(거리·차이)만 바꾸는 일은 LLM 대신 격자 탐색(모든 조합 돌려 보기)으로. LLM 은 새 규칙을 떠올리는 데 쓴다.
+  - Done 2026-12-25: The rule stands, and it is written where such changes are made (tools/reorder_gate.py): PASSED is a reason to ask the person, not a permission to merge. First use: B33.
+- [x] **B18** 기준값(거리·차이)만 바꾸는 일은 LLM 대신 격자 탐색(모든 조합 돌려 보기)으로. LLM 은 새 규칙을 떠올리는 데 쓴다.
+  - Done 2026-12-25: tools/reorder_gate.py grid: every combination of the threshold values, 3 minutes for 105, 1 minute for 81. The ordinary values (0.35, 0.08) are as good as they get: a lower margin for every pair puts a page on one of another document without a card. A lower margin only for pages that look the same passes and halves the questions: B33 asks the person.
 - [x] **B19** 이 PC 에서 돈다(데이터가 여기 있다). 클라우드 예약 실행은 쓸 수 없다.
   - Done 2026-12-25: Holds: the gate reads the saved transfers and the measuring set of this PC (%LOCALAPPDATA%/Riffle), nothing is sent anywhere and nothing is scheduled.
+- [ ] **B33 · Decide: fewer questions about pages that look the same** [you] Say yes or no. Today Riffle asks "is this the same page?" also when the right page is there unchanged, because the next slide differs from it by one line. With the change it stops asking when a page looks practically the same (distance up to 0.02) and the next one is still clearly further (0.04 instead of 0.08). Five real transfers: the same pairs, 10 cards instead of 20. 1,237 shuffled orders of 14 documents: questions 2,120 -> 1,160, silent mistakes 0, nothing right lost. What it risks: a new edition that adds a near copy of a slide and also rewrites the slide itself could get the writing on the copy without a question; that did not occur in the measurement. What Sleek reads stays the same. Recommendation: yes. It is ready on the branch same-page-pairs; after a yes an agent merges it, and it reaches the app with the next release.
+  - Source: session 2026-12-25, tools/reorder_gate.py grid same
+  - Change: feature
 
 ## 모듈: 새 화면 (new-screen) — 명세 `2026-09-24-01`
 

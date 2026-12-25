@@ -121,7 +121,9 @@ def pair_reordered(
             if best > _UNCERTAIN_DISTANCE:
                 continue
             margin = runner_up(old, new) - best
-            if margin >= _UNCERTAIN_MARGIN or _same_page(best, margin):
+            if margin < _UNCERTAIN_MARGIN and _same_page(best, margin):
+                margin = math.inf                       # the same page: no doubt is left
+            if margin >= _UNCERTAIN_MARGIN:
                 # 두 옛 쪽이 같은 새 쪽을 고를 수는 없다 — 둘 다 뚜렷이 가까울 수는 없으므로.
                 if holds.get(old) != new:
                     chosen[new] = PagePair(old, new, best, None if math.isinf(margin) else margin)

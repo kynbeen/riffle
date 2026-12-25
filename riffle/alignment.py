@@ -14,6 +14,7 @@ Samsung Notes의 필기는 ``.page`` 안의 캔버스 좌표에 저장되고, �
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import median
@@ -123,17 +124,29 @@ def _sample_indices(page_count: int, limit: int) -> list[int]:
     return sorted({round(index * step) for index in range(limit)})
 
 
+def beside_the_column(clip, scale: float):
+    """The slide of a notebook page, cut at whole pixels on the left and the right.
+
+    A slide is rarely a whole number of pixels wide. The pixels on its edge then show the column (or what lies beyond the
+    page) too. Their colour was taken for the background, or they were taken for content, and the content box became the
+    whole slide: upright slides were matched with nothing (backlog B29).
+    """
+    left = math.ceil(clip.x0 * scale - 1e-3) / scale
+    right = math.floor(clip.x1 * scale + 1e-3) / scale
+    return pymupdf.Rect(left, clip.y0, right, clip.y1)
+
+
 def ink_box(page, max_side: int = _INK_MAX_SIDE):
     """페이지에서 잉크가 있는 영역을 PDF 좌표로 돌려준다. 빈 쪽이면 ``None``.
 
-    Sleek 필기본 쪽은 오른쪽 필기 칸을 빼고 원래 강의록 쪽 상자 안에서만 찾는다.
+    Sleek 필기본 쪽은 필기 칸을 빼고 원래 강의록 쪽 상자 안에서만 찾는다.
     """
     clip = original_box(page)
     rect = clip or page.rect
     if rect.is_empty or rect.is_infinite:
         return None
     scale = min(max_side / max(rect.width, rect.height), 4.0)
-    options = {} if clip is None else {"clip": clip}
+    options = {} if clip is None else {"clip": beside_the_column(clip, scale)}
     pixmap = page.get_pixmap(
         matrix=pymupdf.Matrix(scale, scale), colorspace=pymupdf.csGRAY, alpha=False, **options
     )

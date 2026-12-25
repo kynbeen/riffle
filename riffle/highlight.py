@@ -21,6 +21,7 @@ from dataclasses import replace
 from PIL import Image, ImageChops
 
 from . import pdf as pymupdf
+from .alignment import beside_the_column
 from .page_match import _GRID, _UNCERTAIN_DISTANCE, _UNCERTAIN_MARGIN, PageFingerprint, PagePair, distance
 from .reorder import Reorder, closest_pages, reseat
 from .sleek_notes import original_box
@@ -49,7 +50,7 @@ def clean_fingerprint(page) -> PageFingerprint:
     if rect.is_empty or rect.is_infinite:
         return nothing
     scale = min(_MAX_SIDE / max(rect.width, rect.height), 4.0)
-    options = {} if clip is None else {"clip": clip}
+    options = {} if clip is None else {"clip": beside_the_column(clip, scale)}
     pixmap = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), colorspace=pymupdf.csRGB, alpha=False, **options)
     image = without_highlighter(Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples))
     right, bottom = image.width - 1, image.height - 1

@@ -3,10 +3,12 @@
 기본은 쪽 변환 하나(강의록 영역 기준 — :mod:`ink_transform`)다. Sleek 필기본 → Sleek 필기본이면 더해서:
 
 - **강의록 영역 안의 획**은 쪽 변환 그대로 — 같은 강의록 쪽의 같은 자리에 간다.
-- **강의록 영역 밖의 획**(오른쪽 필기 칸, 쪽이 늘어나 생긴 왼쪽 아래)은 가까운 것끼리 한 **덩이**로 묶어 새 쪽의
+- **강의록 영역 밖의 획**(필기 칸, 쪽이 늘어나 생긴 강의록 아래)은 가까운 것끼리 한 **덩이**로 묶어 새 쪽의
   **여백**으로 옮긴다. 여백 = 강의록 영역 밖에서 Sleek 글과 먼저 자리 잡은 덩이가 없는 곳.
   - 덩이 밑의 글이 옛·새 쪽에서 **같으면** 제자리에 둔다 — 그 글에 친 밑줄·동그라미다.
   - 아니면 원래 자리에 가장 가까운 빈자리로, 모양·크기 그대로. 칸에 있던 덩이는 칸 안에서 먼저 찾는다.
+    When the column changed its side (right until 2026-10-29, left since), "the same place" of such a group is the same
+    place **of the column**.
   - 여백에 자리가 모자라면(90%·80% 로 줄여도) **강의록 영역의 빈칸**으로 옮긴다(사용자 결정 2026-09-25). 빈칸은 쪽을
     그려 바탕색과 다른 칸(글·그림·도형)을 피하고, 이 쪽에 얹히는 강의록 손필기도 피한다. 그래도 없으면 여백·강의록 빈칸을
     50% 까지 줄여 찾고, 끝내 없으면 겹침이 가장 적은 자리에 두고 ``crowded`` 로 알린다(사람을 부르는 경우).
@@ -168,13 +170,15 @@ class _Grid:
 
 
 def _regions(layout: NotesPage, width: float, height: float) -> tuple[list[Box], list[Box]]:
-    """(칸만, 칸 + 늘어난 왼쪽 아래) 여백 영역."""
-    panel = [(layout.panel_left + 1.0, 0.0, width, height)]
+    """(칸만, 칸 + 늘어난 강의록 아래) 여백 영역."""
+    left_column = layout.column_on_the_left
+    panel = [(0.0, 0.0, layout.panel_right - 1.0, height) if left_column else (layout.panel_left + 1.0, 0.0, width, height)]
     if layout.lecture is None:
         return panel, [(0.0, 0.0, width, height)]
     below = []
     if height > layout.lecture.y1 + 4.0:
-        below = [(0.0, layout.lecture.y1 + 1.0, layout.panel_left - 1.0, height)]
+        across = (layout.panel_right + 1.0, width) if left_column else (0.0, layout.panel_left - 1.0)
+        below = [(across[0], layout.lecture.y1 + 1.0, across[1], height)]
     return panel, panel + below
 
 
@@ -279,7 +283,7 @@ def place_ink(target_page, contributions: Sequence[Contribution], *, relocate: b
         # (2026-09-26 사용자 발견). 쪽 전체를 강의록 영역으로 보고 그 빈자리로 옮긴다 — 사람에게는 칸 손필기 카드로 묻는다.
         from . import pdf as pymupdf
 
-        target = NotesPage(pymupdf.Rect(0, 0, width, height), width)
+        target = NotesPage(pymupdf.Rect(0, 0, width, height), width, width)
         panel_only, anywhere, text = [], [], []
     else:
         panel_only, anywhere = _regions(target, width, height)
@@ -308,8 +312,7 @@ def place_ink(target_page, contributions: Sequence[Contribution], *, relocate: b
                 continue
             points = (box[0] / sx, box[1] / sy, box[2] / sx, box[3] / sy)
             cx, cy = (points[0] + points[2]) / 2, (points[1] + points[3]) / 2
-            lecture = source.lecture
-            if lecture is None or cx > lecture.x1 + _EDGE_SLACK or cy > lecture.y1 + _EDGE_SLACK:
+            if not source.in_slide(cx, cy, _EDGE_SLACK):
                 margin.append((index, points))
             else:
                 x0, y0, x1, y1 = base.rect(box)
@@ -324,17 +327,30 @@ def place_ink(target_page, contributions: Sequence[Contribution], *, relocate: b
             old_pts = _union([pt for index, pt in margin if index in group])
             canvas_box = _union([contribution.boxes[index] for index in group])
             left, top, right, bottom = base.rect(canvas_box)
-            here = (left / tx, top / ty, right / tx, bottom / ty)
+            in_panel = source.in_column((old_pts[0] + old_pts[2]) / 2, _EDGE_SLACK)
+            aside = 0.0
+            if in_panel and panel_only and source.column_on_the_left != target.column_on_the_left:
+                # The column changed its side: the same place of the column, not the same place beside the slide.
+                sx = contribution.canvas[0] / max(float(contribution.source_page.rect.width), 1e-6)
+                aside = target.panel_left - base.point(source.panel_left * sx, 0.0)[0] / tx
+            here = (left / tx + aside, top / ty, right / tx + aside, bottom / ty)
             size = (here[2] - here[0], here[3] - here[1])
+
+            def stay() -> None:
+                placed.append(here)
+                if aside:
+                    shifted = _compose(base, 1.0, (left, top), (here[0] * tx, here[1] * ty))
+                    for index in group:
+                        per_source[number][index] = shifted
+
             said = _words(contribution.source_page, old_pts)
             if said and said == _words(target_page, here):
-                placed.append(here)          # 같은 글에 친 밑줄·동그라미 — 제자리
+                stay()                       # 같은 글에 친 밑줄·동그라미 — 제자리
                 continue
-            in_panel = (old_pts[0] + old_pts[2]) / 2 >= source.panel_left - _EDGE_SLACK
             blocked = text + [(b[0] - _PLACED_PAD, b[1] - _PLACED_PAD, b[2] + _PLACED_PAD, b[3] + _PLACED_PAD)
                               for b in placed]
             if _free(here, panel_only if in_panel else anywhere, blocked):
-                placed.append(here)          # 원래 자리가 이미 비어 있다 — 격자로 반올림하지 않고 제자리
+                stay()                       # 원래 자리가 이미 비어 있다 — 격자로 반올림하지 않고 제자리
                 continue
             # 찾는 차례(사용자 결정 2026-09-25): 여백(칸 먼저) 크기 그대로·조금 줄여서 → 강의록 영역의 빈칸 크기 그대로·조금
             # 줄여서 → 둘 다 50% 까지. 크게 줄이기보다 강의록 빈칸이 낫다 — 손필기는 읽혀야 한다.
@@ -371,7 +387,7 @@ def place_ink(target_page, contributions: Sequence[Contribution], *, relocate: b
                     size[0] * scale, size[1] * scale, (here[0], here[1]), overlap=True) or (here[0], here[1])
             new_box = (spot[0], spot[1], spot[0] + size[0] * scale, spot[1] + size[1] * scale)
             placed.append(new_box)
-            if abs(spot[0] - here[0]) < 0.01 and abs(spot[1] - here[1]) < 0.01 and scale == 1.0:
+            if not aside and abs(spot[0] - here[0]) < 0.01 and abs(spot[1] - here[1]) < 0.01 and scale == 1.0:
                 continue
             moved += 1
             relocation = _compose(base, scale, (left, top), (spot[0] * tx, spot[1] * ty))

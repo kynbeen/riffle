@@ -52,7 +52,8 @@ def make_notes(rng, slides_path, out, notes):
     copies = {i: rng.choice([1, 1, 1, 2, 3]) for i in range(count)}
     texts = {(i, p): rng.choice(TEXTS) for i in range(count) for p in range(copies[i])}
     heights = {(i, 0): size.height * rng.choice([1.2, 1.5]) for i in range(count) if rng.random() < 0.15}
-    notes_pdf(slides_path, out, copies, texts=texts, front=rng.random() < 0.25, heights=heights)
+    notes_pdf(slides_path, out, copies, texts=texts, front=rng.random() < 0.25, heights=heights,
+              side=rng.choice(["left", "right"]), cover=rng.random() < 0.3, fronts=rng.choice([1, 1, 2]))
     return out
 
 

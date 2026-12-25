@@ -42,7 +42,7 @@ class TransferInspection:
     alignment: Alignment | None = None
     match: MatchResult | None = None
     source_order: tuple[dict, ...] = ()
-    # 원본이 Sleek 필기본일 때 오른쪽 필기 칸 위에 손필기가 있는 원본 쪽(0부터)
+    # 원본이 Sleek 필기본일 때 필기 칸 위에 손필기가 있는 원본 쪽(0부터)
     panel_ink_sources: tuple[int, ...] = ()
     # 새 판에서 순서가 바뀌어 다시 짝지은 옛 쪽, 닮았지만 애매해 사람에게 보일 옛 쪽 → 새 쪽(reorder.py)
     moved_sources: tuple[int, ...] = ()
@@ -280,14 +280,16 @@ class PlannedTransfer:
 
 
 def _alignment_pairs(source_document, target_document, pairs) -> list[tuple[int, int]]:
-    """정렬을 잴 짝. 필기본 맨 앞 전용 쪽(강의록 쪽 없음)은 뺀다 — 쪽 전체의 글이 본문으로 잡혀 배율을 흐린다."""
-    from .sleek_notes import page_layout
+    """정렬을 잴 짝. 필기본의 강의록 쪽 없는 쪽(표지·맨 앞 전용 쪽)은 뺀다 — 쪽 전체의 글이 본문으로 잡혀 배율을 흐리고,
+    칸의 좌우가 바뀐 필기본끼리는 강의록 쪽만 옆으로 밀린다."""
+    from .sleek_notes import is_notes_document, original_box
 
-    def front(page) -> bool:
-        layout = page_layout(page)
-        return layout is not None and layout.lecture is None
+    def usable(document):
+        notebook = is_notes_document(document)
+        return lambda index: not notebook or original_box(document[index]) is not None
 
-    return [(s, t) for s, t in pairs if not front(source_document[s]) and not front(target_document[t])]
+    old, new = usable(source_document), usable(target_document)
+    return [(s, t) for s, t in pairs if old(s) and new(t)]
 
 
 def plan_transfer(
@@ -496,7 +498,7 @@ def preview_slot(
 
 
 def panel_ink_sources(ink: SourceInk, source_document) -> tuple[int, ...]:
-    """옛 파일이 Sleek 필기본일 때 오른쪽 필기 칸 위에 손필기가 있는 옛 쪽(0부터). 세 형식이 같은 규칙이다."""
+    """옛 파일이 Sleek 필기본일 때 필기 칸 위에 손필기가 있는 옛 쪽(0부터). 세 형식이 같은 규칙이다."""
     from .sleek_notes import original_box
 
     found = []
@@ -511,8 +513,14 @@ def panel_ink_sources(ink: SourceInk, source_document) -> tuple[int, ...]:
             boxes = ink.codec.boxes(payload)
         except Exception:
             continue
-        edge = (box.x1 + _PANEL_EDGE_SLACK) * canvas[0] / page.rect.width
-        if any(item is not None and item[2] > edge for item in boxes):
+        scale = canvas[0] / page.rect.width
+        if box.x0 > 0:                                          # the column stands on the left
+            edge = (box.x0 - _PANEL_EDGE_SLACK) * scale
+            touches = any(item is not None and item[0] < edge for item in boxes)
+        else:
+            edge = (box.x1 + _PANEL_EDGE_SLACK) * scale
+            touches = any(item is not None and item[2] > edge for item in boxes)
+        if touches:
             found.append(index)
     return tuple(found)
 

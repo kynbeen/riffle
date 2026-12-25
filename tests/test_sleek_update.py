@@ -33,34 +33,44 @@ CANVAS_WIDTH = 1848
 
 
 def notes_pdf(slides: Path, output: Path, copies: dict[int, int], texts: dict[tuple[int, int], str] | None = None,
-              front: bool = False, heights: dict[tuple[int, int], float] | None = None) -> list[int]:
+              front: bool = False, heights: dict[tuple[int, int], float] | None = None,
+              side: str = "right", cover: bool = False, fronts: int = 1) -> list[int]:
     """Sleek 배치의 필기본. ``copies[i]`` 번 같은 강의록 쪽을 이어 싣는다. ``heights`` 쪽은 아래로 늘어난다(Sleek 처럼
-    강의록 쪽 자리는 그대로). 돌려주는 것: 쪽마다 강의록 쪽 번호."""
+    강의록 쪽 자리는 그대로). 돌려주는 것: 쪽마다 강의록 쪽 번호.
+
+    ``side="left"``: the layout since 2026-10-29, with the note column on the left. ``cover``: a first page of its own without
+    a column. ``fronts``: how many pages the front page takes."""
+    slide_x = PANEL if side == "left" else 0.0
     texts = texts or {}
     heights = heights or {}
     origins = []
     with pymupdf.open(slides) as original, pymupdf.open() as document:
         def panel(page, left: float, text: str) -> None:
             shape = page.new_shape()
-            shape.draw_rect(pymupdf.Rect(left, 0, page.rect.width, page.rect.height))
+            left, right, rule = (0.0, PANEL, PANEL - 0.5) if side == "left" else (left, page.rect.width, left + 0.5)
+            shape.draw_rect(pymupdf.Rect(left, 0, right, page.rect.height))
             shape.finish(fill=PANEL_FILL, color=None, width=0)
-            shape.draw_line(pymupdf.Point(left + 0.5, 0), pymupdf.Point(left + 0.5, page.rect.height))
+            shape.draw_line(pymupdf.Point(rule, 0), pymupdf.Point(rule, page.rect.height))
             shape.finish(color=RULE_INK, width=1)
             shape.commit()
             for line, y in zip(text.split("\n"), range(40, 10_000, 18)):
                 page.insert_text((left + 28, y), line, fontsize=12, color=(0.11, 0.18, 0.37))
 
         first = original[0].rect
-        if front:
+        if cover:
             page = document.new_page(width=first.width + PANEL, height=first.height)
-            page.insert_text((first.width / 3, first.height / 2), "START", fontsize=18)
-            panel(page, first.width, "loose notes")
+            page.insert_text((page.rect.width / 4, first.height / 2), "LECTURE TITLE", fontsize=40)
+            origins.append(-2)
+        for part in range(fronts if front else 0):
+            page = document.new_page(width=first.width + PANEL, height=first.height)
+            page.insert_text((slide_x + first.width / 3, first.height / 2), "START", fontsize=18)
+            panel(page, first.width, texts.get((-1, part), "loose notes"))
             origins.append(-1)
         for index in range(original.page_count):
             rect = original[index].rect
             for part in range(copies.get(index, 1)):
                 page = document.new_page(width=rect.width + PANEL, height=heights.get((index, part), rect.height))
-                page.show_pdf_page(pymupdf.Rect(0, 0, rect.width, rect.height), original, index)
+                page.show_pdf_page(pymupdf.Rect(slide_x, 0, slide_x + rect.width, rect.height), original, index)
                 panel(page, rect.width, texts.get((index, part), f"note {index + 1} part {part + 1}\nsecond line"))
                 origins.append(index)
         document.save(output)

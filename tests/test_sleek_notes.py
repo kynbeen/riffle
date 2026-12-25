@@ -32,21 +32,25 @@ def make_sleek_notes(
     taller: dict[int, float] | None = None,
     repeats: frozenset[int] = frozenset(),
     front: bool = False,
+    side: str = "right",
 ) -> None:
     """Sleek ``pages.render`` 와 같은 배치로 필기본을 만든다.
 
     원래 쪽은 왼쪽 위에 배율 1로 끼우고, 오른쪽에 쪽 높이 전체를 덮는 칸을 칠한 뒤 글을 쓴다.
     ``taller`` 쪽은 아래로만 늘어나고(초기판처럼 아래는 비워 둔다), ``repeats`` 쪽은 같은
-    슬라이드를 한 번 더 싣는다. ``front`` 면 슬라이드 없는 맨 앞 쪽을 붙인다.
+    슬라이드를 한 번 더 싣는다. ``front`` 면 슬라이드 없는 맨 앞 쪽을 붙인다. ``side="left"`` is the layout since 2026-10-29:
+    the note column stands on the left and the slide begins where it ends.
     """
+    slide_x = PANEL if side == "left" else 0.0
     notes = notes or {}
     taller = taller or {}
     with pymupdf.open(source) as original, pymupdf.open() as document:
         def panel(page, left: float, text: str) -> None:
             shape = page.new_shape()
-            shape.draw_rect(pymupdf.Rect(left, 0, page.rect.width, page.rect.height))
+            left, right, rule = (0.0, PANEL, PANEL - 0.5) if side == "left" else (left, page.rect.width, left + 0.5)
+            shape.draw_rect(pymupdf.Rect(left, 0, right, page.rect.height))
             shape.finish(fill=PANEL_FILL, color=None, width=0)
-            shape.draw_line(pymupdf.Point(left + 0.5, 0), pymupdf.Point(left + 0.5, page.rect.height))
+            shape.draw_line(pymupdf.Point(rule, 0), pymupdf.Point(rule, page.rect.height))
             shape.finish(color=RULE_INK, width=1)
             shape.commit()
             for line, y in zip(text.split("\n"), range(40, 10_000, 18)):
@@ -55,7 +59,7 @@ def make_sleek_notes(
         first = original[0].rect
         if front:
             page = document.new_page(width=first.width + PANEL, height=first.height)
-            page.insert_text((first.width / 3, first.height / 2), "START", fontsize=18)
+            page.insert_text((slide_x + first.width / 3, first.height / 2), "START", fontsize=18)
             panel(page, first.width, "loose notes")
         for index in range(original.page_count):
             rect = original[index].rect
@@ -63,7 +67,7 @@ def make_sleek_notes(
             for part in range(copies):
                 height = max(rect.height, taller.get(index, 0.0)) if part == 0 else rect.height
                 page = document.new_page(width=rect.width + PANEL, height=height)
-                page.show_pdf_page(pymupdf.Rect(0, 0, rect.width, rect.height), original, index)
+                page.show_pdf_page(pymupdf.Rect(slide_x, 0, slide_x + rect.width, rect.height), original, index)
                 text = notes.get(index, f"note for page {index + 1}")
                 panel(page, rect.width, text if part == 0 else "continued\n" + text[::-1])
         document.save(output)

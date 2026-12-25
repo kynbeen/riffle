@@ -40,6 +40,8 @@ _GAP_FILL_COST = 0.39
 _TIE_SHARE = 0.05
 _MIN_EXTENT = 1.0
 
+_FRONT = "front"              # the run key of pages with a column and no slide
+
 NOTES = "notes"              # 필기본 → 필기본
 INTO_NOTES = "into_notes"    # 필기본 아닌 파일 → 필기본
 
@@ -62,14 +64,14 @@ def notes_mode(source_document, target_document) -> str | None:
 
 
 def page_runs(document, notes: bool) -> list[tuple[int, ...]]:
-    """반복 묶음. 필기본이 아니면 쪽 하나가 한 묶음이다. 맨 앞 전용 쪽은 혼자 한 묶음이다."""
+    """반복 묶음. 필기본이 아니면 쪽 하나가 한 묶음이다. 맨 앞 전용 쪽은 이어진 것끼리 한 묶음이다."""
     if not notes:
         return [(index,) for index in range(document.page_count)]
     runs: list[list[int]] = []
     previous = None
     for index in range(document.page_count):
         layout = page_layout(document[index], with_key=True)
-        key = layout.key if layout is not None else None
+        key = None if layout is None else _FRONT if layout.lecture is None else layout.key
         if runs and key is not None and key == previous:
             runs[-1].append(index)
         else:
@@ -78,9 +80,13 @@ def page_runs(document, notes: bool) -> list[tuple[int, ...]]:
     return [tuple(run) for run in runs]
 
 
-def _front(document, run: tuple[int, ...]) -> bool:
-    layout = page_layout(document[run[0]])
-    return layout is not None and layout.lecture is None
+def _front(document, runs: list[tuple[int, ...]]) -> int | None:
+    """Which run holds the front pages. They open the notebook, at most behind a cover."""
+    for number, run in enumerate(runs[:2]):
+        layout = page_layout(document[run[0]])
+        if layout is not None:
+            return number if layout.lecture is None else None
+    return None
 
 
 def _extents(document, run: tuple[int, ...]) -> list[float]:
@@ -187,9 +193,10 @@ def match_notes(
 
     # 맨 앞 전용 쪽끼리는 그대로 짝이다. 슬라이드가 없어 지문으로 비교할 것이 없다.
     front_pair = None
-    if source_runs and target_runs and _front(target_document, target_runs[0]):
-        if mode == NOTES and _front(source_document, source_runs[0]):
-            front_pair = (source_runs.pop(0), target_runs.pop(0))
+    if mode == NOTES:
+        old_front, new_front = _front(source_document, source_runs), _front(target_document, target_runs)
+        if old_front is not None and new_front is not None:
+            front_pair = (source_runs.pop(old_front), target_runs.pop(new_front))
 
     run_source = [source_prints[run[0]] for run in source_runs]
     run_target = [target_prints[run[0]] for run in target_runs]

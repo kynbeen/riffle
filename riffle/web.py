@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -31,6 +32,7 @@ from .handwriting_transfer import (
 )
 from .page_match import match_from_target_mapping
 from .page_plan import PagePlan
+from .plain_words import ScreenError, say, say_warnings
 
 SESSION_COOKIE = "riffle_session"
 # Uptime pings arrive without a cookie, so giving them a session would mint a new
@@ -196,6 +198,23 @@ async def close_sessions() -> None:
     store.close()
 
 
+@app.exception_handler(HTTPException)
+async def refused(_request: Request, exc: HTTPException) -> JSONResponse:
+    """A refusal has the same shape as every other reply. Without it the screen finds no reason and says the app is dead."""
+    return JSONResponse({"ok": False, "error": exc.detail}, status_code=exc.status_code)
+
+
+@app.exception_handler(RequestValidationError)
+async def malformed(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    logging.getLogger("riffle.web").warning("Malformed request: %s", [error.get("loc") for error in exc.errors()])
+    return JSONResponse({"ok": False, "error": "하지 못했습니다. 화면을 새로 고친 뒤 다시 해 주세요."}, status_code=422)
+
+
+def _failed(exc: Exception, step: str) -> JSONResponse:
+    logging.getLogger("riffle.web").error("Request failed: %s", exc, exc_info=exc)
+    return JSONResponse({"ok": False, "error": say(exc, step)}, status_code=400)
+
+
 def _api(request: Request) -> ComposerApi:
     return request.state.riffle.api
 
@@ -226,7 +245,7 @@ def _purge_upload_area(api: ComposerApi, area: str) -> None:
 async def _save_upload(api: ComposerApi, upload: UploadFile, suffix: str, area: str) -> Path:
     original = Path(upload.filename or "upload").name
     if Path(original).suffix.lower() != suffix:
-        raise HTTPException(415, detail=f"{suffix} 파일만 업로드할 수 있습니다.")
+        raise HTTPException(415, detail="이 자리에는 놓을 수 없는 파일입니다. 필기 파일이나 PDF를 놓아 주세요.")
     upload_dir = _upload_area(api, area)
     upload_dir.mkdir(parents=True, exist_ok=True)
     file_dir = upload_dir / uuid.uuid4().hex
@@ -240,7 +259,7 @@ async def _save_upload(api: ComposerApi, upload: UploadFile, suffix: str, area: 
                 if size > MAX_UPLOAD_BYTES:
                     raise HTTPException(
                         413,
-                        detail=f"파일 하나는 최대 {MAX_UPLOAD_BYTES // (1024 * 1024)}MB까지 업로드할 수 있습니다.",
+                        detail=f"파일이 너무 큽니다. 하나에 {MAX_UPLOAD_BYTES // (1024 * 1024)}MB까지 올릴 수 있습니다.",
                     )
                 handle.write(chunk)
     except Exception:
@@ -347,10 +366,10 @@ async def export_documents(request: Request, payload: ExportRequest):
     try:
         result = await run_in_threadpool(api._session.build_pdf, payload.order, output)
     except Exception as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        return _failed(exc, "join")
     headers = {
         "X-Riffle-Page-Count": str(result["page_count"]),
-        "X-Riffle-Warnings": quote(json.dumps(result.get("warnings", []), ensure_ascii=False)),
+        "X-Riffle-Warnings": quote(json.dumps(say_warnings(result.get("warnings", [])), ensure_ascii=False)),
     }
     return FileResponse(
         output,
@@ -367,7 +386,7 @@ async def _set_handwriting_upload(request: Request, upload: UploadFile, kind: st
         suffix = Path(upload.filename or "").suffix.lower()
         if suffix not in SUPPORTED_SUFFIXES:
             return JSONResponse(
-                {"ok": False, "error": ".sdocx · .notewise · .goodnotes 파일을 선택하세요."},
+                {"ok": False, "error": "필기 파일은 Samsung Notes·Notewise·Goodnotes에서 내보낸 것만 열 수 있습니다."},
                 status_code=400,
             )
     else:
@@ -377,7 +396,7 @@ async def _set_handwriting_upload(request: Request, upload: UploadFile, kind: st
         previous = api._set_handwriting_path(kind, path)
     except Exception as exc:
         _remove_upload(api, path)
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        return _failed(exc, "open")
     _remove_upload(api, previous)
     result = api._handwriting_status()
     return _json_result({"ok": True, "cancelled": False, **result})
@@ -426,7 +445,7 @@ def _export_handwriting(api: ComposerApi, payload: HandwritingExportRequest, out
     alignment = getattr(inspection, "alignment", None)
     if (alignment is not None and alignment.requires_confirmation
             and payload.page_plan is None and not payload.allow_unconfirmed):
-        raise ValueError("자동 정렬 품질이 낮습니다. 쪽 대응을 확인한 뒤 저장하세요.")
+        raise ScreenError("쪽 안 내용의 자리가 많이 달라졌습니다. 봐야 할 쪽을 확인한 뒤 저장해 주세요.")
     if payload.page_plan is not None:
         plan = PagePlan.from_payload(
             inspection.source_page_count,
@@ -435,8 +454,8 @@ def _export_handwriting(api: ComposerApi, payload: HandwritingExportRequest, out
             inspection.match,
         )
         if plan.unconfirmed and not payload.allow_unconfirmed:
-            raise ValueError(
-                f"확인하지 않은 쪽 대응이 {len(plan.unconfirmed)}개 남아 있습니다."
+            raise ScreenError(
+                f"확인하지 않은 쪽이 {len(plan.unconfirmed)}개 남아 있습니다."
             )
         result = transfer_handwriting(
             api._handwriting_source,
@@ -446,7 +465,7 @@ def _export_handwriting(api: ComposerApi, payload: HandwritingExportRequest, out
         )
         if plan.unconfirmed:
             result.setdefault("warnings", []).append(
-                f"확인하지 않은 쪽 대응 {len(plan.unconfirmed)}개를 사용자 승인으로 저장했습니다: "
+                f"확인하지 않은 쪽 {len(plan.unconfirmed)}개를 그대로 저장했습니다: "
                 + ", ".join(plan.unconfirmed_labels)
             )
         return result
@@ -485,7 +504,7 @@ async def export_handwriting(request: Request, payload: HandwritingExportRequest
     try:
         result = await run_in_threadpool(_export_handwriting, api, payload, output)
     except Exception as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        return _failed(exc, "save")
     return FileResponse(
         output,
         media_type="application/octet-stream",

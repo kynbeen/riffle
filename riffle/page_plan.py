@@ -222,9 +222,9 @@ class PagePlan:
             slot = self.slots[index]
             sides = []
             if slot.source_index is not None:
-                sides.append(f"원본 {slot.source_index + 1}쪽")
+                sides.append(f"옛 {slot.source_index + 1}쪽")
             if slot.target_index is not None:
-                sides.append(f"새 PDF {slot.target_index + 1}쪽")
+                sides.append(f"새 {slot.target_index + 1}쪽")
             labels.append(" ↔ ".join(sides))
         return tuple(labels)
 

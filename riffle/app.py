@@ -16,8 +16,9 @@ except ImportError:
 
 from . import __version__
 from .cases import record_case
-from .engine import ComposerSession, PdfComposerError
+from .engine import ComposerSession
 from .page_plan import PagePlan
+from .plain_words import ScreenError, say, say_warnings
 from .ranges import PageRangeError, parse_page_ranges
 from .handwriting_transfer import (
     SUPPORTED_SUFFIXES,
@@ -29,7 +30,7 @@ from .handwriting_transfer import (
 )
 
 APP_USER_MODEL_ID = "Riffle.Desktop"
-MISSING_HANDWRITING_MESSAGE = "필기 원본과 대상 PDF를 모두 선택하세요."
+MISSING_HANDWRITING_MESSAGE = "필기 파일과 새 PDF를 먼저 선택해 주세요."
 # 저장 대화상자에 보여줄 형식 이름. 결과는 늘 원본과 같은 형식으로 나간다.
 HANDWRITING_SAVE_TYPES = {
     ".sdocx": "Samsung Notes 문서 (*.sdocx)",
@@ -45,12 +46,12 @@ _HANDWRITING_ANALYSIS_EXECUTOR = ThreadPoolExecutor(
 )
 _ANALYSIS_MESSAGES = {
     "waiting": "두 파일을 선택해 주세요.",
-    "structure": "파일 구조 확인 중…",
-    "matching": "페이지 비교·자동 매칭 중…",
-    "alignment": "필기 좌표 정렬 중…",
-    "preview": "미리보기 준비 중…",
-    "ready": "분석이 끝났습니다.",
-    "error": "분석하지 못했습니다.",
+    "structure": "파일을 살펴보는 중",
+    "matching": "쪽 짝짓는 중",
+    "alignment": "필기 위치 맞추는 중",
+    "preview": "미리보기 만드는 중",
+    "ready": "다 맞췄습니다.",
+    "error": "맞추지 못했습니다.",
 }
 
 
@@ -115,11 +116,12 @@ class ComposerApi:
         return {"ok": True, **payload}
 
     @staticmethod
-    def _error(exc: Exception) -> dict:
+    def _error(exc: Exception, step: str = "other") -> dict:
+        """``step`` says what failed when the exception itself has no words for the person (plain_words.py)."""
         logging.getLogger("riffle").error(
             "Desktop API request failed: %s", exc, exc_info=exc
         )
-        return {"ok": False, "error": str(exc)}
+        return {"ok": False, "error": say(exc, step)}
 
     def health(self) -> dict:
         return self._ok(version=__version__)
@@ -151,7 +153,7 @@ class ComposerApi:
     def choose_pdfs(self) -> dict:
         try:
             if self._window is None:
-                raise PdfComposerError("앱 창이 아직 준비되지 않았습니다.")
+                raise ScreenError("앱 창이 아직 준비되지 않았습니다.")
             import webview
 
             paths = self._window.create_file_dialog(
@@ -161,7 +163,7 @@ class ComposerApi:
             )
             return self.add_paths(list(paths or []))
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "open")
 
     @staticmethod
     def _dialog_path(value: Any) -> Path | None:
@@ -177,7 +179,7 @@ class ComposerApi:
             source = self._handwriting_source
             target = self._handwriting_target
             if not source or not target:
-                raise PdfComposerError(MISSING_HANDWRITING_MESSAGE)
+                raise ScreenError(MISSING_HANDWRITING_MESSAGE)
             key = self._handwriting_key(source, target)
             cached = self._handwriting_cache
             if cached and cached[0] == key:
@@ -185,9 +187,9 @@ class ComposerApi:
             analysis = dict(self._handwriting_analysis)
             future = self._handwriting_future
         if future is not None and not future.done():
-            raise PdfComposerError("필기 문서를 분석하는 중입니다. 잠시 후 다시 시도하세요.")
+            raise ScreenError("아직 쪽을 맞추는 중입니다. 잠시 뒤에 다시 해 주세요.")
         if analysis["state"] == "error":
-            raise PdfComposerError(analysis["error"] or _ANALYSIS_MESSAGES["error"])
+            raise ScreenError(analysis["error"] or _ANALYSIS_MESSAGES["error"])
 
         # 테스트나 데스크톱 내부 호출처럼 선택 도우미를 거치지 않은 경우만 동기로 계산한다.
         # 정상 UI 경로는 _start_handwriting_analysis가 백그라운드에서 이 캐시를 채운다.
@@ -243,7 +245,7 @@ class ComposerApi:
                     "state": "error",
                     "stage": "error",
                     "message": _ANALYSIS_MESSAGES["error"],
-                    "error": str(exc),
+                    "error": say(exc, "read"),
                 }
             return
         with self._handwriting_lock:
@@ -289,17 +291,17 @@ class ComposerApi:
     def _set_handwriting_path(self, kind: str, path: Path) -> Path | None:
         path = path.expanduser().resolve()
         if not path.is_file():
-            raise PdfComposerError(f"파일을 찾을 수 없습니다: {path.name}")
+            raise ScreenError(f"파일을 찾을 수 없습니다: {path.name}")
         if kind == "source":
             if path.suffix.lower() not in SUPPORTED_SUFFIXES:
-                raise PdfComposerError(".sdocx · .notewise · .goodnotes 파일을 선택하세요.")
+                raise ScreenError("필기 파일은 Samsung Notes·Notewise·Goodnotes에서 내보낸 것만 열 수 있습니다.")
             attribute = "_handwriting_source"
         elif kind == "target":
             if path.suffix.lower() != ".pdf":
-                raise PdfComposerError(".pdf 파일을 선택하세요.")
+                raise ScreenError("새 PDF 자리에는 PDF 파일만 놓을 수 있습니다.")
             attribute = "_handwriting_target"
         else:
-            raise PdfComposerError("알 수 없는 필기 파일 종류입니다.")
+            raise ScreenError("알 수 없는 필기 파일 종류입니다.")
         with self._handwriting_lock:
             previous = getattr(self, attribute)
             setattr(self, attribute, path)
@@ -340,16 +342,16 @@ class ComposerApi:
             self._set_handwriting_path(kind, Path(path))
             return self._ok(cancelled=False, **self._handwriting_status())
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "open")
 
     def retry_handwriting_analysis(self) -> dict:
         try:
             if not self._handwriting_source or not self._handwriting_target:
-                raise PdfComposerError(MISSING_HANDWRITING_MESSAGE)
+                raise ScreenError(MISSING_HANDWRITING_MESSAGE)
             self._start_handwriting_analysis()
             return self._ok(**self._handwriting_status())
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "read")
 
     def handwriting_preview(self, page_index: int = 0, source_index: int = -2, native_page_id: str = "",
                             sources: str = "") -> dict:
@@ -382,13 +384,13 @@ class ComposerApi:
                 stroke_count=stroke_count,
             )
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "preview")
 
     def choose_files(self) -> dict:
         """새 화면의 `파일 고르기`. 필기 파일과 PDF를 한 창에서 여러 개 고른다 — 무엇을 할지는 화면이 정한다."""
         try:
             if self._window is None:
-                raise PdfComposerError("앱 창이 아직 준비되지 않았습니다.")
+                raise ScreenError("앱 창이 아직 준비되지 않았습니다.")
             import webview
 
             selected = self._window.create_file_dialog(
@@ -402,12 +404,12 @@ class ComposerApi:
             files = [Path(item) for item in (selected or ())]
             return self._ok(files=[{"name": path.name, "path": str(path)} for path in files])
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "open")
 
     def choose_handwriting_source(self) -> dict:
         try:
             if self._window is None:
-                raise PdfComposerError("앱 창이 아직 준비되지 않았습니다.")
+                raise ScreenError("앱 창이 아직 준비되지 않았습니다.")
             import webview
 
             selected = self._window.create_file_dialog(
@@ -421,12 +423,12 @@ class ComposerApi:
             self._set_handwriting_path("source", path)
             return self._ok(cancelled=False, **self._handwriting_status())
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "open")
 
     def choose_handwriting_target(self) -> dict:
         try:
             if self._window is None:
-                raise PdfComposerError("앱 창이 아직 준비되지 않았습니다.")
+                raise ScreenError("앱 창이 아직 준비되지 않았습니다.")
             import webview
 
             selected = self._window.create_file_dialog(
@@ -440,20 +442,20 @@ class ComposerApi:
             self._set_handwriting_path("target", path)
             return self._ok(cancelled=False, **self._handwriting_status())
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "open")
 
     def open_folder(self, path: str) -> dict:
         """저장한 파일이 있는 폴더를 열고 그 파일을 골라 둔다(새 화면의 `폴더 열기`)."""
         try:
             target = Path(path).expanduser().resolve()
             if not target.exists():
-                raise PdfComposerError(f"파일을 찾을 수 없습니다: {target.name}")
+                raise ScreenError(f"파일을 찾을 수 없습니다: {target.name}")
             import subprocess
 
             subprocess.Popen(["explorer", f"/select,{target}"])
             return self._ok()
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "open")
 
     def reset_handwriting_transfer(self) -> dict:
         with self._handwriting_lock:
@@ -470,7 +472,7 @@ class ComposerApi:
     ) -> dict:
         try:
             if self._window is None:
-                raise PdfComposerError("앱 창이 아직 준비되지 않았습니다.")
+                raise ScreenError("앱 창이 아직 준비되지 않았습니다.")
             inspection = self._inspection()
             import webview
 
@@ -489,7 +491,7 @@ class ComposerApi:
                 str(output), page_plan, allow_unconfirmed
             )
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "save")
 
     def transfer_handwriting_to_path(
         self,
@@ -504,7 +506,7 @@ class ComposerApi:
             if (alignment is not None and alignment.requires_confirmation
                     and not allow_unconfirmed
                     and not (page_plan is not None and all(isinstance(item, dict) for item in page_plan))):
-                raise PdfComposerError("자동 정렬 품질이 낮습니다. 쪽 대응을 확인한 뒤 저장하세요.")
+                raise ScreenError("쪽 안 내용의 자리가 많이 달라졌습니다. 봐야 할 쪽을 확인한 뒤 저장해 주세요.")
             if page_plan is not None and all(isinstance(item, dict) for item in page_plan):
                 plan = PagePlan.from_payload(
                     inspection.source_page_count,
@@ -513,8 +515,8 @@ class ComposerApi:
                     inspection.match,
                 )
                 if plan.unconfirmed and not allow_unconfirmed:
-                    raise PdfComposerError(
-                        f"확인하지 않은 쪽 대응이 {len(plan.unconfirmed)}개 남아 있습니다."
+                    raise ScreenError(
+                        f"확인하지 않은 쪽이 {len(plan.unconfirmed)}개 남아 있습니다."
                     )
                 result = transfer_handwriting(
                     self._handwriting_source,
@@ -524,7 +526,7 @@ class ComposerApi:
                 )
                 if plan.unconfirmed:
                     result.setdefault("warnings", []).append(
-                        f"확인하지 않은 쪽 대응 {len(plan.unconfirmed)}개를 사용자 승인으로 저장했습니다: "
+                        f"확인하지 않은 쪽 {len(plan.unconfirmed)}개를 그대로 저장했습니다: "
                         + ", ".join(plan.unconfirmed_labels)
                     )
                 # 데스크톱 앱 — 이 PC 에 다시 돌려 볼 사례를 남긴다(파일 이름·그림 없음, 실패해도 저장은 성공).
@@ -549,7 +551,7 @@ class ComposerApi:
                 )
             return self._ok(cancelled=False, result=result)
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "save")
 
     def add_paths(self, paths: list[str] | str | Path) -> dict:
         try:
@@ -562,7 +564,7 @@ class ComposerApi:
                 sources=[source.as_dict() for source in self._session.sources],
             )
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "open")
 
     def reset_documents(self) -> dict:
         """문서 합치기 쪽만 비운다.
@@ -588,19 +590,19 @@ class ComposerApi:
             image = self._session.page_image(document_id, int(page_index), kind)
             return self._ok(image=image)
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "preview")
 
     def parse_range(self, text: str, page_count: int) -> dict:
         try:
             indices = parse_page_ranges(text, int(page_count))
             return self._ok(indices=indices)
         except (PageRangeError, ValueError) as exc:
-            return self._error(exc)
+            return self._error(exc, "range")
 
     def save_result(self, order: list[dict], suggested_name: str = "조합된 문서.pdf") -> dict:
         try:
             if self._window is None:
-                raise PdfComposerError("앱 창이 아직 준비되지 않았습니다.")
+                raise ScreenError("앱 창이 아직 준비되지 않았습니다.")
             import webview
 
             safe_name = re.sub(r'[<>:"/\\|?*]+', "_", suggested_name).strip(" .")
@@ -614,17 +616,22 @@ class ComposerApi:
             if not paths:
                 return self._ok(cancelled=True)
             output_path = paths if isinstance(paths, str) else paths[0]
-            result = self._session.build_pdf(order, output_path)
-            return self._ok(cancelled=False, result=result)
+            return self.build_result_to_path(order, output_path)
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "join")
 
     def build_result_to_path(self, order: list[dict], output_path: str) -> dict:
         try:
-            result = self._session.build_pdf(order, output_path)
+            # The engine adds ".pdf" to a name without it; compare the path it will really write.
+            output = Path(output_path).expanduser().resolve()
+            output = output if output.suffix.lower() == ".pdf" else output.with_suffix(".pdf")
+            if any(source.path == output for source in self._session.sources):
+                raise ScreenError(f"놓으신 PDF 위에는 저장하지 않습니다: {output.name}. 다른 이름으로 저장해 주세요.")
+            result = self._session.build_pdf(order, output)
+            result["warnings"] = say_warnings(result.get("warnings") or [])
             return self._ok(cancelled=False, result=result)
         except Exception as exc:
-            return self._error(exc)
+            return self._error(exc, "join")
 
     def _close(self, wait_for_analysis: bool = False) -> None:
         if self._closed:

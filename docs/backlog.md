@@ -161,12 +161,12 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
 - [x] 단위 4 기본 화면 요약·연결 보기·모인 쪽 크게 보기
 - [x] 단위 5 제목 표시줄 없는 데스크톱 창(최대화 = 작업 영역, 창 단추)
 - [x] 단위 6 Sleek 스타일 아이콘
-- [ ] **B7** 단위 7 Goodnotes 5 — [you] Give one `.goodnotes` file exported from Goodnotes 5 or an old iPad version (any note; put it
+- [ ] **B7 · 단위 7 Goodnotes 5 — Give one `.goodnotes` file exported from Goodnotes 5 or an old iPad version (any note; put it** [you]
   in Downloads and say so). An agent then finds out whether Riffle can move it. Nothing to do if nobody you know uses it: such a file
   is refused with a message today, not damaged.
 - [-] **B8** 단위 8 **사용자:** 태블릿에서 결과 열기(모인 쪽·여백으로 옮긴 칸 손필기가 편집되는지), 데스크톱 창 실사용
   - Dropped 2026-12-25: Merged into B20: the same try, its two extra looks are listed there.
-- [ ] **B9** 칸 손필기 여백 옮기기를 실제 파일로 확인 — 칸 글이 바뀐 자리에 손필기를 쓴 필기본 쌍이 아직 없다(합성 파일로만 확인).
+- [ ] **B9 · 칸 손필기 여백 옮기기를 실제 파일로 확인 — 칸 글이 바뀐 자리에 손필기를 쓴 필기본 쌍이 아직 없다(합성 파일로만 확인).** [you]
   [you] When you have written by hand **on the note column** of a Sleek notebook and that notebook was made anew later: put the
   tablet's `.sdocx` file in Downloads and say so. An agent does the rest.
 
@@ -174,11 +174,15 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
 
 **착수 조건:** 새 Render 서비스(`useriffle`)가 열린 뒤(「Riffle 1.0 배포」) — 2026-09-27 충족. 받는 쪽이 그 서버다.
 
-- [ ] **B10** 단위 1 처리방침 초안·알림·동의 문구 — **사람이 문안 확인**
-- [ ] **B11** 단위 2 서버 받는 곳(가리기·제한·비공개 저장소로, 토큰은 환경변수)
-- [ ] **B12** 단위 3 `문제 알리기` 시트·사용 데이터 알림과 끄기·설치형 쌓아 두기
-- [ ] **B13** 단위 4 첨부 파일(체크해야만)과 90일 지우기
-- [ ] **B14** 단위 5 받은 사례를 측정 도구가 읽기, devkit 루프 연결 한 번
+- [ ] **B10 · 단위 1 처리방침 초안·알림·동의 문구 — 사람이 문안 확인** [you]
+- [ ] **B11 · 단위 2 서버 받는 곳(가리기·제한·비공개 저장소로, 토큰은 환경변수)** [auto]
+  - After: B10
+- [ ] **B12 · 단위 3 `문제 알리기` 시트·사용 데이터 알림과 끄기·설치형 쌓아 두기** [auto]
+  - After: B10
+- [ ] **B13 · 단위 4 첨부 파일(체크해야만)과 90일 지우기** [auto]
+  - After: B10
+- [ ] **B14 · 단위 5 받은 사례를 측정 도구가 읽기, devkit 루프 연결 한 번** [auto]
+  - After: B10
 
 ## 모듈: 판정 스스로 고치기 (self-tuning) — 조건이 차면 명세를 쓴다
 
@@ -187,7 +191,8 @@ v1.2.0 으로 고정해 계속 돌리고, Riffle 은 1.0 부터 새 서비스로
 2026-12-25: 3 saved transfers, 0 of them corrected by the person. The condition holds for B15 only; what needs no model (B16, B18) is
 built: `tools/reorder_gate.py`.
 
-- [ ] **B15** 개선 스킬: 저장된 사례 + `tools/check_reorder.py` 섞기 측정을 LLM 에 주고 개선안을 **브랜치**로 받는다.
+- [ ] **B15 · 개선 스킬: 저장된 사례 + `tools/check_reorder.py` 섞기 측정을 LLM 에 주고 개선안을 브랜치로 받는다.** [auto]
+  - After: B10
 - [x] **B16** 통과 조건은 코드로 못박고 LLM 이 쓸 수 없는 자리에 둔다 — 모든 사례에서 조용히 틀림 0, 맞던 것이 틀리지 않음, 넘기는 쪽 감소.
   (LLM 이 판정과 채점을 함께 고칠 수 있으면 채점을 느슨하게 해 점수를 올릴 수 있다.)
   - Done 2026-12-25: tools/reorder_gate.py check: no silent mistake, nothing right lost, fewer pages for the person, over 11 real pairs of editions and the saved transfers in 1,237 orders. Conditions, scoring and answers come from origin/main and the changed code runs apart, seeing page prints only; a change that touches the gate itself gets no verdict. tests/test_reorder_gate.py: a careless change is refused, a better one passes.
@@ -291,7 +296,7 @@ Sleek 쪽 기록: `sleek/docs/specs/2026-09-16-03-다음-작업-백로그.md` �
 
 ## 모듈: 남은 형식과 변경 통합 (remaining-formats)
 
-- [ ] **B28** Flexcil `.flex`와 편집 가능한 PDF 주석 샘플을 확보해 왕복 보존 가능성을 판정한다.
+- [ ] **B28 · Flexcil `.flex`와 편집 가능한 PDF 주석 샘플을 확보해 왕복 보존 가능성을 판정한다.** [you]
   [you] Only if you or a friend uses Flexcil: put one exported `.flex` file in Downloads and say so. There is none on this PC. An
   agent then finds out whether Riffle can move it.
 - [x] 2026-09-07 사용자 결정으로 Goodnotes 목차 기능을 제거했다. 입력 UI·API·Android 브리지·
